@@ -28,3 +28,21 @@ formal lawyer sign-off beyond the source quoted.
 - **G7. OCR per page, one agent per page, at most 8 image reads**; whole-PDF agents loop for over an hour. Scanned
   handwritten fields: Opus at high effort only (never Sonnet).
 - **G8. Staff OneDrive folders get .docx only** — no .md/.txt, not even notes. OCR JSON and crops stay local.
+
+## Drafting conventions read off the lawyer's file (18_p1.docx, Khirsara Kothara, 03-11-2026)
+Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the delivered 18/p1 TSR is the spec for this lot
+(G6). Where it differs from `references/extraction-rules.md` it is noted; the rules file was NOT changed.
+- **G9. Entries absent from AnyRoR stay bare:** `Entry No. 40 Dated` (bold, nothing after). The renderer's placeholder
+  prints `Dated : `; strip the colon. *Conflicts with* the rules' "However, this entry is not shown on the website..." wording.
+- **G10. Sale wording:** "That the said X sold his respective share in land bearing Survey No. 18/p1 area measuring 2-22-58
+  Hectare to Y through a registered document no. 568, dated 26/03/2025 for a consideration." - no khata in brackets, no
+  /year on the deed no., "for a consideration." when the entry states no amount, and **no Section 89 condition** sentence.
+- **G11. Release wording:** "That upon receiving an application from the said X for removing the charge created on Survey
+  Number 18/p1(197), 43(197) of <lender>, <place> branch." then "The said exemption of burden has been recorded." on its own
+  line. Loans: "took a loan of Rs. X/- on the land bearing Survey No. ...(khata) from <lender>."
+- **G12. Promulgation-error orders in one line:** "Vide order issued by Deputy Collector, Nakhatrana, vide Order No. Land/7-12
+  Promulgation/Error/Worksheet/6/08 dated 05/06/2008 for land bearing [Survey] no. 18/p1 <the correction>." (18_p1 says
+  "Khasra no." - a slip; Gujarat drafts keep "Survey No.").
+- **G13. Charges:** 18_p1 reports "no charge subsisting" with village Bandhpala entry 352 left bare, and treats a Bank of
+  Baroda release as clearing a Dena Bank loan. Old Bandhpala / Tagavi / Inamdar lines in the other-rights column are not
+  reported; a recent unreleased charge entry (e.g. stamp duty recovery 2247, 2026) is. This is our reading, not a quote.
