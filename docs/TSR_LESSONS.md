@@ -31,11 +31,13 @@ formal lawyer sign-off beyond the source quoted.
 
 ## Drafting conventions read off the lawyer's file (18_p1.docx, Khirsara Kothara, 03-11-2026)
 Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the delivered 18/p1 TSR is the spec for this lot
-(G6). Where it differs from `references/extraction-rules.md` it is noted; the rules file was NOT changed.
-- **G9. Entries absent from AnyRoR stay bare:** `Entry No. 40 Dated` (bold, nothing after). The renderer's placeholder
-  prints `Dated : `; strip the colon. *Conflicts with* the rules' "However, this entry is not shown on the website..." wording.
-  **Applies beyond the Khirsara lot:** the user confirmed it for Vayor (Abdasa) survey 5, 17-11-2026: *"use lawyer's
-  convention"*. The rules' wording also asserts a "physical verification" nobody did, so the bare form is the safe default.
+(G6). Where it differs from `references/extraction-rules.md` it is noted; the rules file was NOT changed, except for G9
+(made the default on 17-11-2026).
+- **G9. Entries absent from AnyRoR stay bare:** `Entry No. 40 Dated` (bold, nothing after). **The default everywhere
+  since 17-11-2026** (user: *"G9 should be default"*, after Vayor 5): the extractor emits the marker `INDEX-ONLY: no
+  detail row on AnyRoR`, and the renderer prints the bare header, also for the old "However, this entry is not shown on
+  the website..." wording in saved extractions, and with no `Dated :` colon. The old wording asserted a "physical
+  verification" nobody did. Guarded by the G9 tests at the end of `tests/test_render_seam.py`.
 - **G10. Sale wording:** "That the said X sold his respective share in land bearing Survey No. 18/p1 area measuring 2-22-58
   Hectare to Y through a registered document no. 568, dated 26/03/2025 for a consideration." - no khata in brackets, no
   /year on the deed no., "for a consideration." when the entry states no amount, and **no Section 89 condition** sentence.
