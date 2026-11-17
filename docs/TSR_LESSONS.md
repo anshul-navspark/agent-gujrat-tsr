@@ -34,6 +34,8 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
 (G6). Where it differs from `references/extraction-rules.md` it is noted; the rules file was NOT changed.
 - **G9. Entries absent from AnyRoR stay bare:** `Entry No. 40 Dated` (bold, nothing after). The renderer's placeholder
   prints `Dated : `; strip the colon. *Conflicts with* the rules' "However, this entry is not shown on the website..." wording.
+  **Applies beyond the Khirsara lot:** the user confirmed it for Vayor (Abdasa) survey 5, 17-11-2026: *"use lawyer's
+  convention"*. The rules' wording also asserts a "physical verification" nobody did, so the bare form is the safe default.
 - **G10. Sale wording:** "That the said X sold his respective share in land bearing Survey No. 18/p1 area measuring 2-22-58
   Hectare to Y through a registered document no. 568, dated 26/03/2025 for a consideration." - no khata in brackets, no
   /year on the deed no., "for a consideration." when the entry states no amount, and **no Section 89 condition** sentence.
@@ -46,3 +48,12 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
 - **G13. Charges:** 18_p1 reports "no charge subsisting" with village Bandhpala entry 352 left bare, and treats a Bank of
   Baroda release as clearing a Dena Bank loan. Old Bandhpala / Tagavi / Inamdar lines in the other-rights column are not
   reported; a recent unreleased charge entry (e.g. stamp duty recovery 2247, 2026) is. This is our reading, not a quote.
+
+## Drafting path (learned 17-11-2026, Vayor 5)
+- **G14. Draft through `gujtsr render` with an explicit client, never through `generate_tsr_from_pdf`.** The app path
+  with no client renders the **legacy** layout (`tsr_document.py:105` defaults `tsr_profile` to `"legacy"`, despite the
+  comment at `tsr_generator_optimized.py:123`) and addresses the hardcoded **ABREL** fallback. Vayor 5 came out with
+  typed section numbers, a 3-letter village ref (`.../VAY/5`), "Agricultural Use" and "District- Kutch" instead of 18_p1's
+  "Kachchh (Gujrat)". Read this file BEFORE drafting (CLAUDE.md); Vayor 5 was drafted first and checked after.
+- **G15. Leave 18_p1's boilerplate alone; it is not an error.** "PFC" in findings 5 and 15 and the Table 2 rows (EC
+  "Digital Certified copy", 8A, old scanned 7/12) are in the lawyer's own Tata Power file. Do not "fix" them per client.
