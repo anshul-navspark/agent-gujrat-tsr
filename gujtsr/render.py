@@ -35,6 +35,7 @@ _ENTRY_KEYS = (
 _CLIENT_FIELDS = (
     "client_name", "client_cin", "client_address",
     "kind_attn", "ref_prefix", "reference_email_date",
+    "tsr_profile",
 )
 
 

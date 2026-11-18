@@ -89,6 +89,103 @@ def _apply_list_number(paragraph, num_id, ilvl=0):
     pPr.append(numPr)
 
 
+# --- Section headings (all profiles) ------------------------------------------
+# The lawyer's 18_p1.docx numbers its four section headings ("Description, nature
+# ...", "Details/Description ...", "Chain of Title", "Findings & opinion ...") as ONE
+# Word list: style "List Paragraph", a decimal "%1." level indented 720 / hanging
+# 360, justified, line 276, bold, black, 12.5pt, no space before or after. Until
+# 18-11-2026 only Section 1 was numbered ('List Number'); 2-4 came out as blue,
+# unnumbered 'Heading 1', and the legacy profile typed "2.  " by hand. Now the
+# default for every profile (user, 18-11-2026: "please make it default").
+_SECTION_LIST_NAME = "TSRSectionHeadings"
+
+
+def _section_heading_num_id(document):
+    """numId of the document's section-heading list, created on first use.
+
+    The abstractNum carries a w:name so later headings find the same list and keep
+    counting (1., 2., 3., 4.) instead of each restarting at 1.
+    """
+    numbering = document.part.numbering_part.element
+    for abstract in numbering.findall(qn('w:abstractNum')):
+        name = abstract.find(qn('w:name'))
+        if name is not None and name.get(qn('w:val')) == _SECTION_LIST_NAME:
+            abs_id = abstract.get(qn('w:abstractNumId'))
+            for num in numbering.findall(qn('w:num')):
+                ref = num.find(qn('w:abstractNumId'))
+                if ref is not None and ref.get(qn('w:val')) == abs_id:
+                    return int(num.get(qn('w:numId')))
+
+    abs_ids = [int(a.get(qn('w:abstractNumId'))) for a in numbering.findall(qn('w:abstractNum'))]
+    num_ids = [int(n.get(qn('w:numId'))) for n in numbering.findall(qn('w:num'))]
+    abs_id = (max(abs_ids) + 1) if abs_ids else 0
+    num_id = (max(num_ids) + 1) if num_ids else 1
+
+    abstract = OxmlElement('w:abstractNum')
+    abstract.set(qn('w:abstractNumId'), str(abs_id))
+    name = OxmlElement('w:name')                 # schema: w:name precedes w:lvl
+    name.set(qn('w:val'), _SECTION_LIST_NAME)
+    abstract.append(name)
+    lvl = OxmlElement('w:lvl')
+    lvl.set(qn('w:ilvl'), '0')
+    for tag, val in (('w:start', '1'), ('w:numFmt', 'decimal'),
+                     ('w:lvlText', '%1.'), ('w:lvlJc', 'left')):
+        e = OxmlElement(tag)
+        e.set(qn('w:val'), val)
+        lvl.append(e)
+    lvl_pPr = OxmlElement('w:pPr')
+    ind = OxmlElement('w:ind')
+    ind.set(qn('w:left'), '720')
+    ind.set(qn('w:hanging'), '360')
+    lvl_pPr.append(ind)
+    lvl.append(lvl_pPr)
+    abstract.append(lvl)
+
+    first_num = numbering.find(qn('w:num'))      # abstractNums must precede nums
+    if first_num is not None:
+        first_num.addprevious(abstract)
+    else:
+        numbering.append(abstract)
+    num = OxmlElement('w:num')
+    num.set(qn('w:numId'), str(num_id))
+    ref = OxmlElement('w:abstractNumId')
+    ref.set(qn('w:val'), str(abs_id))
+    num.append(ref)
+    numbering.append(num)
+    return num_id
+
+
+def add_section_heading(document, text):
+    """A section heading formatted exactly as in the lawyer's 18_p1.docx (every profile)."""
+    from docx.shared import RGBColor
+
+    heading = document.add_paragraph(style='List Paragraph')
+    _apply_list_number(heading, _section_heading_num_id(document))  # numPr right after pStyle
+    pf = heading.paragraph_format
+    pf.line_spacing = 1.15                       # w:line="276" w:lineRule="auto"
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(0)
+    heading.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
+
+    # Paragraph-mark formatting: Word draws the list number with it, so the
+    # "1." is bold, black, 12.5pt like the heading text.
+    mark = OxmlElement('w:rPr')
+    for tag, val in (('w:b', None), ('w:bCs', None), ('w:color', '000000'),
+                     ('w:sz', '25'), ('w:szCs', '25')):
+        e = OxmlElement(tag)
+        if val is not None:
+            e.set(qn('w:val'), val)
+        mark.append(e)
+    heading._p.get_or_add_pPr().append(mark)
+
+    run = heading.add_run(text)
+    run.bold = True
+    run.font.name = 'Times New Roman'
+    run.font.size = Pt(12.5)
+    run.font.color.rgb = RGBColor(0, 0, 0)
+    return heading
+
+
 # --- Word cross-reference machinery -----------------------------------------
 # The chain-of-title rows carry Word auto-numbers (see _apply_list_number), so
 # they renumber themselves when a lawyer inserts or deletes a row. The findings
@@ -205,37 +302,37 @@ def add_table_with_header(doc, headers, rows, style=None, col_widths=None):
     
     return table
 
-def add_section_heading(doc, text, level=1, numbered=True):
-    """
-    Add a section heading to the document
-    
-    Args:
-        doc (Document): The document object
-        text (str): Heading text
-        level (int): Heading level (1-9)
-        numbered (bool): Whether to use numbered style
-        
-    Returns:
-        Paragraph: The created heading paragraph
-    """
-    heading = doc.add_paragraph()
-    if numbered:
-        heading.style = 'Normal'
-        run = heading.add_run(text)
-        run.bold = True
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(12.5)
-    else:
-        heading.style = f'Heading {level}'
-        run = heading.add_run(text)
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(12.5)
-    
-    heading.paragraph_format.line_spacing = 1.15
-    heading.paragraph_format.space_after = Pt(6)
-    heading.paragraph_format.space_before = Pt(12)
-    
-    return heading
+# G9 (docs/TSR_LESSONS.md), the default since 17-11-2026: an entry AnyRoR lists in
+# its index with no detail row renders bare - a bold "Entry No. 40 Dated" and
+# nothing after, no certification line. The extractor marks such an entry with
+# INDEX_ONLY_MARKER as its description (never an empty one: an empty description
+# drops the entry from the chain of title).
+INDEX_ONLY_MARKER = "INDEX-ONLY: no detail row on AnyRoR"
+# The pre-G9 wording (approved 2026-07-28). It asserted a "physical verification"
+# nobody did. Still recognised, so extractions saved before G9 also render bare.
+LEGACY_INDEX_ONLY_WORDING = ("However, this entry is not shown on the website i.e. anyror but "
+                             "upon physical verification we found this entry related to present "
+                             "Survey No.")
+
+
+def _is_index_only(description):
+    d = (description or "").strip()
+    return d.startswith(INDEX_ONLY_MARKER) or d.startswith(LEGACY_INDEX_ONLY_WORDING[:40])
+
+
+def _add_bare_entry_header(paragraph, entry_number, date=""):
+    """G9: bold "Entry No. N Dated" (plus the date, if one is known) and nothing after."""
+    run = paragraph.add_run(f"Entry No. {entry_number} Dated" + (f" {date}" if date else ""))
+    run.bold = True
+    run.font.name = 'Times New Roman'
+    run.font.size = Pt(12.5)
+    paragraph.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
+    paragraph.paragraph_format.line_spacing = 1.15
+# Descriptions the drafting rules deliberately start without "That": the index-only
+# wording, an error-correction order ("Vide order ..."), and NOT RELATED. Prefixing
+# them produced "That However, ..." and "That Vide order ...".
+_NO_THAT_PREFIXES = ("That", "However, this entry", "Vide ", "This Entry is not related")
+
 
 def _number_names_after_follows(description: str) -> str:
     """Number newline-separated rows that appear after 'as follows:' / 'as under:'.
@@ -392,7 +489,7 @@ def _add_nested_table_to_cell(cell, document, headers, rows_data):
     cell._tc.insert(list(cell._tc).index(last_p), tbl_el)
 
 
-def add_chain_of_title_section(document, entries, entry_table):
+def add_chain_of_title_section(document, entries, entry_table, profile="legacy"):
     """
     Add Chain of Title section with a two-column table format where:
     - First column (0.42 inches): Word auto-number (renumbers when rows are
@@ -403,6 +500,7 @@ def add_chain_of_title_section(document, entries, entry_table):
         document: The document object to add the section to
         entries: List of entry objects to include in the Chain of Title section
         entry_table: List of entry numbers to include
+        profile: Document layout profile (e.g. 'final_sample_v1' or 'legacy')
 
     Returns:
         dict: Mapping of entry number to row index
@@ -411,7 +509,7 @@ def add_chain_of_title_section(document, entries, entry_table):
     logger.debug("Adding Chain of Title section with two-column format")
 
     # Add section heading
-    add_section_heading(document, "3.  Chain of Title", numbered=True)
+    add_section_heading(document, "Chain of Title")
 
     # Only bail out when we have *neither* hydrated entries *nor* bare entry
     # numbers. When the PDF only lists numbers (no descriptions), entries is []
@@ -510,7 +608,11 @@ def add_chain_of_title_section(document, entries, entry_table):
             # Second column: Entry details
             entry_para = row_cells[1].paragraphs[0]
             
-            if entry:
+            if entry and _is_index_only(getattr(entry, 'formatted_description', '')
+                                        or getattr(entry, 'description', '')):
+                _add_bare_entry_header(entry_para, entry.entry_number,
+                                       getattr(entry, 'date', '') or "")
+            elif entry:
                 # Existing entry logic
                 safe_date = entry.date if getattr(entry, 'date', '') else ""
                 # Elide " Dated " when no date — avoids "Entry No. X Dated That ..."
@@ -527,7 +629,7 @@ def add_chain_of_title_section(document, entries, entry_table):
                 # Add description — detect inline survey-correction table
                 description = entry.formatted_description or ""
                 description = description.strip()
-                if description and not description.startswith("That"):
+                if description and not description.startswith(_NO_THAT_PREFIXES):
                     description = f"That {description}"
                 description = _number_names_after_follows(description)
 
@@ -598,6 +700,8 @@ def add_chain_of_title_section(document, entries, entry_table):
                 _entry_type_val = entry.type.value if hasattr(entry.type, 'value') else str(entry.type)
                 _skip_cert_types = ['Promulgation', 'Not Related', 'PROMULGATION', 'NOT_RELATED']
                 _has_cert = hasattr(entry, 'certification') and entry.certification
+                # (Index-only entries never reach here: they render bare above, with
+                # no invented "The Entry is certified." - the record shows none.)
                 if not _has_cert and _entry_type_val not in _skip_cert_types:
                     entry.certification = "The Entry is certified."
                     entry.entry_status = entry.entry_status or "certified"
@@ -681,16 +785,10 @@ def add_chain_of_title_section(document, entries, entry_table):
                     cert_para.paragraph_format.line_spacing = 1.15
                     cert_para.paragraph_format.space_before = Pt(0)
             else:
-                # Placeholder logic
-                header_text = f"Entry No. {num} Dated : "
-                header_run = entry_para.add_run(header_text)
-                header_run.bold = True
-                header_run.font.name = 'Times New Roman'
-                header_run.font.size = Pt(12.5)
-                
-                entry_para.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.JUSTIFY
-                entry_para.paragraph_format.line_spacing = 1.15
-                
+                # Listed entry number with no extracted row at all: same G9 bare
+                # header ("Dated", no colon - the colon was a renderer artefact).
+                _add_bare_entry_header(entry_para, num)
+
         except Exception as e:
             logger.error(f"Error adding entry {num} to table: {str(e)}")
             continue
@@ -1025,13 +1123,14 @@ def construct_description_from_fields(entry):
     
     return "Details not available."
 
-def add_findings_table(doc, findings):
+def add_findings_table(doc, findings, profile="legacy"):
     """
     Add the Findings table to the document
     
     Args:
         doc (Document): The document object
         findings (list): List of finding dictionaries
+        profile (str): Document layout profile (e.g. 'final_sample_v1' or 'legacy')
         
     Returns:
         None
@@ -1041,7 +1140,7 @@ def add_findings_table(doc, findings):
     
     # Add section heading
     doc.add_paragraph()
-    add_section_heading(doc, "4.  Findings & opinion based our title investigation:-", numbered=True)
+    add_section_heading(doc, "Findings & opinion based our title investigation:-")
     
     # Create and format the table
     table = doc.add_table(rows=1, cols=3)

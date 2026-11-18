@@ -96,3 +96,17 @@ def test_chain_bookmark_name_is_word_safe():
         name = chain_bookmark_name(raw)
         assert name.replace("_", "").isalnum(), name
         assert name.startswith("chainEntry")
+
+
+def test_merged_bank_release_clears_the_old_banks_loan():
+    """Dena Bank merged into Bank of Baroda (2019); Bank of Baroda's release
+    clears the Dena Bank loan (Khirsara Kothara 22/2, entries 1539 / 2104)."""
+    from tsr_generator.extractors.findings import detect_active_encumbrances
+    entries = [
+        {"entry_number": "1539", "type": "LOAN",
+         "description": "That X took a loan of Rs. 5,00,000/- on land bearing Survey No. 22/2(243) from Dena Bank, Kothara Branch."},
+        {"entry_number": "2104", "type": "RELEASE",
+         "description": "That upon receiving an application from X for removing the charge created on Survey No. 22/2(243) of Bank of Baroda, Kothara Branch."},
+    ]
+    _, active = detect_active_encumbrances(entries)
+    assert active == []

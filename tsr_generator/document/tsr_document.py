@@ -109,13 +109,14 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
         current_date = datetime.now().strftime('%d %B %Y')
         survey_number = sanitize_text(land_details.get('survey_number', '13'))
         ref_para = doc.add_paragraph()
-        village_prefix = land_details.get('village_name', 'N/A')[:3].upper()
+        village_prefix = land_details.get('village_name', 'N/A')[:4].upper() if profile == "final_sample_v1" else land_details.get('village_name', 'N/A')[:3].upper()
         district_prefix = land_details.get('district_name', 'N/A')[:3].upper()
         taluka_prefix = land_details.get('taluka_name', 'N/A')[:3].upper()
         ref_prefix = sanitize_text(land_details.get("ref_prefix") or "ABREL")
         if profile == "final_sample_v1":
             report_date = sanitize_text(land_details.get("report_date") or current_date)
-            ref_text_val = f"Ref. No. {ref_prefix}/GUJ/{district_prefix}/{taluka_prefix}/{village_prefix}/{survey_number}\t\t\t\tDated: {report_date}"
+            # Sample format: Ref. No. TATA/GUJ/ABD/KHIR/18/p1\t                                 Dated: 03 November 2026
+            ref_text_val = f"Ref. No. {ref_prefix}/GUJ/{taluka_prefix}/{village_prefix}/{survey_number}\t                                 Dated: {report_date}"
         else:
             ref_text_val = f"Ref. No. {ref_prefix}/GUJ/{district_prefix}/{taluka_prefix}/{village_prefix}/{survey_number}                    Dated: {current_date}"
 
@@ -181,12 +182,14 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
         district_name = sanitize_text(land_details.get('district_name', 'Not Available')).title()
 
         if profile == "final_sample_v1":
+            if "kutch" in district_name.lower() or "kachchh" in district_name.lower():
+                dist_label = "District- Kachchh (Gujarat)"
+            else:
+                dist_label = f"District- {district_name} (Gujarat)"
             intro_text = (
-                f"We have been engaged as per above subject reference for the Title Investigation of land situated at "
-                f"Village- {village_name}, "
-                f"Taluka-{taluka_name}, "
-                f"District- {district_name} (Gujarat). "
-                f"Our detailed report and findings are as under: -"
+                f"We have been engaged for the Title Investigation of land situated at "
+                f"Village- {village_name}, Taluka-{taluka_name}, {dist_label}. "
+                f"Our detailed report and findings are as under: "
             )
         else:
             intro_text = f"     We have been engaged for the Title Investigation of land situated at Village- {village_name}, Taluka-{taluka_name}, District- {district_name}. Our detailed report and findings are as under:"
@@ -194,135 +197,130 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
         doc.add_paragraph(intro_text)
         
         # Section 1: Property Details
-        add_section_heading(
-            doc,
-            "1.  Description, nature, and area of land with survey/plot numbers",
-            numbered=True,
-        )
-        # Create property details table
-        property_table = doc.add_table(rows=1, cols=5)
-        property_table.style = 'Table Grid'
-        property_table.autofit = False
-        property_table.allow_autofit = False
-        
-        # Set column widths with updated proportions
-        col_widths = [0.4, 0.88, 1.19, 1.19, 2.69]  # Total: 6.27 inches
-        for i, width in enumerate(col_widths):
-            width_in_inches = Inches(width)
-            property_table.columns[i].width = width_in_inches
-            property_table.rows[0].cells[i].width = width_in_inches
-        
-        # Add headers
-        headers = ["SN", "Nature\tof Land", "Total Area in Hectare / Sq. Mtr", "Survey Number", "Name of the Title Holder"] if profile == "final_sample_v1" else ["SN", "Nature of Land", "Total Area in Hectare / Sq. Mtr", "Survey Number", "Name of the Title Holder"]
-        header_cells = property_table.rows[0].cells
-        for i, header in enumerate(headers):
-            header_cells[i].text = header
-            header_cells[i].paragraphs[0].runs[0].bold = True
-            header_cells[i].paragraphs[0].alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
-            
-            # Set font size to 12.5pt
-            for run in header_cells[i].paragraphs[0].runs:
-                run.font.name = 'Times New Roman'
-                run.font.size = Pt(12.5)
-        
-        # Add property data
-        row = property_table.add_row().cells
-        row[0].text = "1"
-        
-        nature = sanitize_text(land_details.get('nature_of_land'))
-
         if profile == "final_sample_v1":
-            if 'new tenure' in nature.lower():
-                row[1].text = "New Tenure  Agricultural"
-            elif 'old tenure' in nature.lower():
-                row[1].text = "Old Tenure  Agricultural"
-            else:
-                row[1].text = nature
-        elif 'old tenure' in nature.lower() and 'ju. sh.' in nature.lower():
-            row[1].text = "Old Tenure\nAgricultural Use"
-        elif 'new tenure' in nature.lower():
-            row[1].text = "New Tenure\nAgricultural Use"
-        elif 'old tenure' in nature.lower():
-            row[1].text = "Old Tenure\nAgricultural Use"
+            _add_property_section_sample(doc, land_details)
         else:
-            row[1].text = nature
+            add_section_heading(doc, "Description, nature, and area of land with survey/plot numbers")
+            # Create property details table
+            property_table = doc.add_table(rows=1, cols=5)
+            property_table.style = 'Table Grid'
+            property_table.autofit = False
+            property_table.allow_autofit = False
         
-        # Format area display as "X-XX-XX - i.e. (XXXXX Sq. Mts)"
-        area = sanitize_text(land_details.get('total_area'))
-        # Strip "Hectare" if the LLM included it
-        area = re.sub(r'\s*Hectare\s*', ' ', area).strip()
-        # Check if area already has the format we want
-        if ' i.e.' not in area and not re.search(r'\(\d+ Sq\. Mts\)', area):
-            # Try to extract numeric values if in format like "2-55-98"
-            area_match = re.search(r'(\d+)-(\d+)-(\d+)', area)
-            if area_match:
-                hectares, acres, guntha = map(int, area_match.groups())
-                sq_meters = int((hectares * 10000) + (acres * 100) + guntha)
-                if profile == "final_sample_v1":
-                    area = f"{area} - i.e. ({sq_meters} Sq. Mts)"
-                else:
-                    # Lawyer's delivered format: "0-52-72 Hectare i.e., (05272 Sq. mts)"
-                    area = f"{area} Hectare i.e., ({sq_meters:05d} Sq. mts)"
-        row[2].text = area
+            # Set column widths with updated proportions
+            col_widths = [0.4, 0.88, 1.19, 1.19, 2.69]  # Total: 6.27 inches
+            for i, width in enumerate(col_widths):
+                width_in_inches = Inches(width)
+                property_table.columns[i].width = width_in_inches
+                property_table.rows[0].cells[i].width = width_in_inches
         
-        survey = sanitize_text(land_details.get('survey_number'))
-        old_survey = sanitize_text(land_details.get('old_survey_number'))
-        # Only include old survey number if it's available and not "Not Available"
-        if old_survey and old_survey.lower() != "not available":
-            if profile == "final_sample_v1":
-                # Keep on one line to match sample TSR
-                row[3].text = f"{survey} (old Survey No. {old_survey})"
-            else:
-                row[3].text = f"{survey}\n(old Survey no. {old_survey})"
-        else:
-            row[3].text = survey
-        
-        # Format owner names as a numbered list
-        owner = sanitize_text(land_details.get('owner'))
-        
-        # Clean up the owner string to remove brackets and quotes
-        owner = owner.replace('[', '').replace(']', '').replace("'", "")
-        
-        # Format as plain list for multiple owners (no numbering)
-        if ',' in owner:  # Multiple owners separated by commas
-            owners = [name.strip() for name in owner.split(',')]
-
-            owner_text = ""
-            for name in owners:
-                if name and name.strip():  # Only add non-empty names
-                    owner_text += f"{name}\n"
-        else:
-            # Single owner - no numbering
-            if owner and owner.strip():  # Only add non-empty names
-                owner_text = f"{owner}\n"
-            else:
-                owner_text = ""
-        
-        row[4].text = owner_text.strip()
-        
-        # Apply cell formatting with 12.5pt font
-        for i, cell in enumerate(row):
-            cell.paragraphs[0].alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
-            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            # Add headers
+            headers = ["SN", "Nature\tof Land", "Total Area in Hectare / Sq. Mtr", "Survey Number", "Name of the Title Holder"] if profile == "final_sample_v1" else ["SN", "Nature of Land", "Total Area in Hectare / Sq. Mtr", "Survey Number", "Name of the Title Holder"]
+            header_cells = property_table.rows[0].cells
+            for i, header in enumerate(headers):
+                header_cells[i].text = header
+                header_cells[i].paragraphs[0].runs[0].bold = True
+                header_cells[i].paragraphs[0].alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
             
-            # Set font size to 12.5pt for all runs
-            for paragraph in cell.paragraphs:
-                for run in paragraph.runs:
+                # Set font size to 12.5pt
+                for run in header_cells[i].paragraphs[0].runs:
                     run.font.name = 'Times New Roman'
                     run.font.size = Pt(12.5)
-                paragraph.paragraph_format.line_spacing = 1.15
         
-        # Also set widths for cells in the new row
-        for i, width in enumerate(col_widths):
-            row[i].width = Inches(width)
+            # Add property data
+            row = property_table.add_row().cells
+            row[0].text = "1"
+        
+            nature = sanitize_text(land_details.get('nature_of_land'))
+
+            if profile == "final_sample_v1":
+                if 'new tenure' in nature.lower():
+                    row[1].text = "New Tenure  Agricultural"
+                elif 'old tenure' in nature.lower():
+                    row[1].text = "Old Tenure  Agricultural"
+                else:
+                    row[1].text = nature
+            elif 'old tenure' in nature.lower() and 'ju. sh.' in nature.lower():
+                row[1].text = "Old Tenure\nAgricultural Use"
+            elif 'new tenure' in nature.lower():
+                row[1].text = "New Tenure\nAgricultural Use"
+            elif 'old tenure' in nature.lower():
+                row[1].text = "Old Tenure\nAgricultural Use"
+            else:
+                row[1].text = nature
+        
+            # Format area display as "X-XX-XX - i.e. (XXXXX Sq. Mts)"
+            area = sanitize_text(land_details.get('total_area'))
+            # Strip "Hectare" if the LLM included it
+            area = re.sub(r'\s*Hectare\s*', ' ', area).strip()
+            # Check if area already has the format we want
+            if ' i.e.' not in area and not re.search(r'\(\d+ Sq\. Mts\)', area):
+                # Try to extract numeric values if in format like "2-55-98"
+                area_match = re.search(r'(\d+)-(\d+)-(\d+)', area)
+                if area_match:
+                    hectares, acres, guntha = map(int, area_match.groups())
+                    sq_meters = int((hectares * 10000) + (acres * 100) + guntha)
+                    if profile == "final_sample_v1":
+                        area = f"{area} - i.e.  ({sq_meters} Sq. Mts.)"
+                    else:
+                        # Lawyer's delivered format: "0-52-72 Hectare i.e., (05272 Sq. mts)"
+                        area = f"{area} Hectare i.e., ({sq_meters:05d} Sq. mts)"
+            row[2].text = area
+        
+            survey = sanitize_text(land_details.get('survey_number'))
+            old_survey = sanitize_text(land_details.get('old_survey_number'))
+            # Only include old survey number if it's available and not "Not Available"
+            if old_survey and old_survey.lower() != "not available":
+                if profile == "final_sample_v1":
+                    # Keep on one line to match sample TSR
+                    row[3].text = f"{survey} (old Survey No. {old_survey})"
+                else:
+                    row[3].text = f"{survey}\n(old Survey no. {old_survey})"
+            else:
+                row[3].text = survey
+        
+            # Format owner names as a numbered list
+            owner = sanitize_text(land_details.get('owner'))
+        
+            # Clean up the owner string to remove brackets and quotes
+            owner = owner.replace('[', '').replace(']', '').replace("'", "")
+        
+            # Format as plain list for multiple owners (no numbering)
+            if ',' in owner:  # Multiple owners separated by commas
+                owners = [name.strip() for name in owner.split(',')]
+
+                owner_text = ""
+                for name in owners:
+                    if name and name.strip():  # Only add non-empty names
+                        owner_text += f"{name}\n"
+            else:
+                # Single owner - no numbering
+                if owner and owner.strip():  # Only add non-empty names
+                    owner_text = f"{owner}\n"
+                else:
+                    owner_text = ""
+        
+            row[4].text = owner_text.strip()
+        
+            # Apply cell formatting with 12.5pt font
+            for i, cell in enumerate(row):
+                cell.paragraphs[0].alignment = WD_PARAGRAPH_ALIGNMENT.CENTER
+                cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            
+                # Set font size to 12.5pt for all runs
+                for paragraph in cell.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.name = 'Times New Roman'
+                        run.font.size = Pt(12.5)
+                    paragraph.paragraph_format.line_spacing = 1.15
+        
+            # Also set widths for cells in the new row
+            for i, width in enumerate(col_widths):
+                row[i].width = Inches(width)
         
         # Section 2: Documents Scrutinized
         doc.add_paragraph()
-        add_section_heading(
-            doc,
-            "2.  Details/Description of document scrutinized",
-            numbered=True,
-        )
+        add_section_heading(doc, "Details/Description of document scrutinized")
         
         # Create documents table
         docs_table = doc.add_table(rows=1, cols=3)
@@ -357,7 +355,13 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
             ("Old Scanned Village Form No. 7/12 starting from the year 1952 to 2004", "Online", "Not Applicable"),
         ]
         if (land_details or {}).get("include_encumbrance_certificate", True):
-            standard_docs.append(("Encumbrance Certificate for a period of 30 Years", "Digital Certified copy", sanitize_text((land_details or {}).get('taluka_name', 'Not Available'))))
+            sro_office = sanitize_text((land_details or {}).get('sro_office') or (land_details or {}).get('taluka_name', 'Not Available'))
+            if profile == "final_sample_v1":
+                if 'abdasa' in str((land_details or {}).get('taluka_name', '')).lower():
+                    sro_office = "Nakhtarana and Naliya"
+                standard_docs.append(("Encumbrance Certificate for a period of past 30 years", "Digital Certified copy", sro_office))
+            else:
+                standard_docs.append(("Encumbrance Certificate for a period of 30 Years", "Digital Certified copy", sro_office))
         
         for doc_type, perusal, office in standard_docs:
             row = docs_table.add_row().cells
@@ -390,14 +394,14 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
         
         # Add Chain of Title section
         doc.add_paragraph()
-        entry_to_row_map = add_chain_of_title_section(doc, entries, entry_table)
+        entry_to_row_map = add_chain_of_title_section(doc, entries, entry_table, profile=profile)
 
         # Regenerate findings with cross-references if mutation data available
         if mutation_entries is not None and entry_to_row_map:
             findings = generate_findings_table("", mutation_entries, land_details, entry_to_row_map)
 
         # Add Findings table
-        add_findings_table(doc, findings)
+        add_findings_table(doc, findings, profile=profile)
         
         # Add signature block
         doc.add_paragraph("\nThanking you and assuring you of our best co-operation at all times.")
@@ -420,3 +424,117 @@ def create_tsr_document(entry_table, entries, land_details, findings, output_pat
         logger.error(traceback.format_exc())
         
         raise 
+
+# Section 1 geometry copied from the lawyer's delivered TSR (18_p1.docx, Khirsara
+# Kothara, 03-11-2026): a fixed 8995-twip table with these exact column widths.
+_SAMPLE_S1_COL_TWIPS = (576, 1265, 1574, 1080, 4500)
+_SAMPLE_S1_HEADERS = ("SN", "Nature\tof Land", "Total Area in Hectare / Sq. Mtr",
+                      "Survey Number", "Name of the Title Holder")
+# Per-column alignment, header and data rows alike: the first three columns are
+# justified, Survey Number is centred, and the title holder is centred in the header
+# but left-aligned in the data row.
+_SAMPLE_S1_HEADER_ALIGN = ("both", "both", "both", "center", "center")
+_SAMPLE_S1_DATA_ALIGN = ("both", "both", "both", "center", None)
+
+
+def _sample_nature_lines(nature: str) -> list:
+    """'Old Tenure, Agricultural' -> ['Old Tenure', 'Agricultural'] (two paragraphs)."""
+    low = nature.lower()
+    if "new tenure" in low:
+        return ["New Tenure", "Agricultural"]
+    if "old tenure" in low:
+        return ["Old Tenure", "Agricultural"]
+    return [nature] if nature else [""]
+
+
+def _sample_area_text(area: str) -> str:
+    area = re.sub(r'\s*Hectare\s*', ' ', area).strip()
+    if ' i.e.' in area:
+        return area
+    m = re.search(r'(\d+)-(\d+)-(\d+)', area)
+    if not m:
+        return area
+    hectares, ares, sq_m = map(int, m.groups())
+    return f"{area} - i.e.  ({hectares * 10000 + ares * 100 + sq_m} Sq. Mts.)"
+
+
+def _sample_owner_lines(owner: str) -> list:
+    owner = owner.replace('[', '').replace(']', '').replace("'", "")
+    names = [n.strip() for n in owner.split(',')] if ',' in owner else [owner.strip()]
+    return [n for n in names if n] or [""]
+
+
+def _add_property_section_sample(doc, land_details):
+    """Section 1 of the final_sample_v1 profile, matched to the lawyer's 18_p1.docx.
+
+    Heading: a real Word auto-numbered list item ("1."), bold, black, justified - not
+    the blue 'Heading 1' style. Table: fixed widths, header row NOT bold, nature of
+    land on two lines, survey number alone (no "(old Survey No. ...)" suffix), and
+    no vertical centring.
+    """
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Twips, RGBColor
+
+    black = RGBColor(0, 0, 0)
+
+    def _fmt_para(p, align):
+        pf = p.paragraph_format
+        pf.line_spacing = 1.15
+        if align:
+            jc = OxmlElement('w:jc')
+            jc.set(qn('w:val'), align)
+            p._p.get_or_add_pPr().append(jc)
+
+    def _run(p, text, bold=False):
+        r = p.add_run(text)
+        r.bold = bold
+        r.font.size = Pt(12.5)
+        r.font.color.rgb = black
+        return r
+
+    # --- Heading: item 1 of the shared section-heading list (18_p1) ----------
+    add_section_heading(doc, "Description, nature, and area of land with survey/plot numbers")
+
+    # --- Table ---------------------------------------------------------------
+    table = doc.add_table(rows=2, cols=5)
+    table.style = 'Table Grid'
+    table.autofit = False
+    tblPr = table._tbl.tblPr
+    tblW = tblPr.find(qn('w:tblW'))
+    if tblW is None:
+        tblW = OxmlElement('w:tblW')
+        tblPr.append(tblW)
+    tblW.set(qn('w:w'), str(sum(_SAMPLE_S1_COL_TWIPS)))
+    tblW.set(qn('w:type'), 'dxa')
+    for i, tw in enumerate(_SAMPLE_S1_COL_TWIPS):
+        table.columns[i].width = Twips(tw)
+        for row in table.rows:
+            row.cells[i].width = Twips(tw)
+
+    for i, text in enumerate(_SAMPLE_S1_HEADERS):
+        p = table.rows[0].cells[i].paragraphs[0]
+        _fmt_para(p, _SAMPLE_S1_HEADER_ALIGN[i])
+        if "\t" in text:
+            first, rest = text.split("\t", 1)
+            r = _run(p, first)
+            r.add_tab()
+            r.add_text(rest)
+        else:
+            _run(p, text)
+
+    survey = sanitize_text(land_details.get('survey_number'))
+    data = [
+        ["1"],
+        _sample_nature_lines(sanitize_text(land_details.get('nature_of_land'))),
+        [_sample_area_text(sanitize_text(land_details.get('total_area')))],
+        [survey],
+        _sample_owner_lines(sanitize_text(land_details.get('owner'))),
+    ]
+    for i, lines in enumerate(data):
+        cell = table.rows[1].cells[i]
+        for k, line in enumerate(lines):
+            p = cell.paragraphs[0] if k == 0 else cell.add_paragraph()
+            _fmt_para(p, _SAMPLE_S1_DATA_ALIGN[i])
+            _run(p, line)
+    return table

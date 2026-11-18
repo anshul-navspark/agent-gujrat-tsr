@@ -1,6 +1,17 @@
 {
- "default_client_id": "abrel_spv_2",
+ "default_client_id": "tata_power",
  "clients": [
+  {
+   "id": "tata_power",
+   "display_name": "M/s.TATA POWER RENEWABLE ENERGY LIMITED",
+   "client_name": "M/s.TATA POWER RENEWABLE ENERGY LIMITED",
+   "client_cin": "",
+   "client_address": "Corporate Centre, A-Block, \n34, Sant Tukaram Road,\n Carnac Bunder, Mumbai-400 009  ",
+   "kind_attn": "",
+   "ref_prefix": "TATA",
+   "reference_email_date": "",
+   "tsr_profile": "final_sample_v1"
+  },
   {
    "id": "abrel_spv_2",
    "display_name": "ABREL SPV 2 Limited (Aditya Birla)",

@@ -36,6 +36,7 @@ class Client:
     kind_attn: Optional[str] = None
     ref_prefix: Optional[str] = None
     reference_email_date: Optional[str] = None
+    tsr_profile: Optional[str] = None
 
 
 @dataclass
@@ -129,6 +130,7 @@ def load_client_library(path: Union[str, Path, None] = None) -> ClientLibrary:
             kind_attn=entry.get("kind_attn"),
             ref_prefix=entry.get("ref_prefix") or None,
             reference_email_date=entry.get("reference_email_date"),
+            tsr_profile=entry.get("tsr_profile"),
         )
 
     default_id = raw.get("default_client_id")

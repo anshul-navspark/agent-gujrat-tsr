@@ -307,3 +307,147 @@ def test_extraction_rules_reference_documents_the_json_contract():
     assert block, "no ```json contract block in extraction-rules.md"
     parsed = json.loads(block.group(1))
     assert set(parsed) >= {"land_details", "entry_numbers", "mutation_entries"}
+
+
+def test_index_only_and_vide_order_rows_are_not_rewritten(tmp_path):
+    """The drafting rules start these two descriptions WITHOUT "That", and an
+    index-only entry has no certification on AnyRoR. The renderer used to emit
+    "That However, ... The Entry is certified." and "That Vide order ..."
+    (survey 26, Khirsara Kothara, 03-11-2026)."""
+    from tsr_generator.document.docx_generator import INDEX_ONLY_MARKER
+    data = _extraction()
+    data["entry_numbers"] = ["102", "973"]
+    data["mutation_entries"] = [
+        {"entry_number": "102", "date": "", "type": "", "description": INDEX_ONLY_MARKER,
+         "entry_status": "", "certification_status": "", "certification_official": "",
+         "certification_date": ""},
+        {"entry_number": "973", "date": "19/09/2008", "type": "ORDER",
+         "description": "Vide order issued by Deputy Collector, Nakhatrana, the corrections "
+                        "in the rights record are as follows:- 2. Survey No. 26(244).",
+         "entry_status": "certified", "certification_status": "certified",
+         "certification_official": "C.O. Naliya", "certification_date": "10/12/2008"},
+    ]
+    out = tmp_path / "t.docx"
+    assert render_tsr(data, str(out))["success"]
+    text = "\n".join(get_docx_text(str(out)))
+    assert "That However" not in text
+    assert "That Vide" not in text
+    row_102 = text.split("Entry No. 102")[1].split("Entry No. 973")[0]
+    assert "certified" not in row_102
+
+
+# ------------------------------------------------ G9: index-only entries stay bare
+# docs/TSR_LESSONS.md G9, the default since 17-11-2026 ("use lawyer's convention"):
+# an entry AnyRoR lists in its index with no detail row renders as a bold
+# "Entry No. 40 Dated" and nothing else. The old "However, this entry is not shown
+# on the website ... upon physical verification ..." wording asserted a physical
+# verification nobody did.
+
+def _chain_paragraphs(path, entry_no):
+    """(text, [bold flags]) of every paragraph in the chain-of-title cell for entry_no."""
+    from docx import Document
+    for table in Document(path).tables:
+        for row in table.rows:
+            cell = row.cells[-1]
+            if cell.text.strip().startswith(f"Entry No. {entry_no} "):
+                return [(p.text, [r.bold for r in p.runs]) for p in cell.paragraphs if p.text.strip()]
+    raise AssertionError(f"Entry No. {entry_no} not found in any table")
+
+
+def _index_only_row(entry_no, description):
+    return {"entry_number": entry_no, "date": "", "type": "", "description": description,
+            "entry_status": "", "certification_status": "", "certification_official": "",
+            "certification_date": ""}
+
+
+@pytest.mark.parametrize("marker_source", ["marker", "legacy_wording"])
+def test_index_only_entry_renders_bare_and_bold(tmp_path, marker_source):
+    from tsr_generator.document import docx_generator as dg
+    description = (dg.INDEX_ONLY_MARKER if marker_source == "marker"
+                   else dg.LEGACY_INDEX_ONLY_WORDING)  # extractions saved before G9
+    data = _extraction()
+    data["entry_numbers"] = ["40"] + [e for e in data["entry_numbers"] if e != "40"]
+    data["mutation_entries"] = [_index_only_row("40", description)] + [
+        e for e in data["mutation_entries"] if e["entry_number"] != "40"]
+    out = tmp_path / "g9.docx"
+    assert render_tsr(data, str(out))["success"]
+    assert _chain_paragraphs(str(out), "40") == [("Entry No. 40 Dated", [True])]
+    text = "\n".join(get_docx_text(str(out)))
+    assert "not shown on the website" not in text
+    assert dg.INDEX_ONLY_MARKER not in text
+
+
+def test_entry_number_without_any_row_renders_bare_without_colon(tmp_path):
+    data = _extraction()
+    data["entry_numbers"] = ["41"] + list(data["entry_numbers"])
+    out = tmp_path / "g9_placeholder.docx"
+    assert render_tsr(data, str(out))["success"]
+    assert _chain_paragraphs(str(out), "41") == [("Entry No. 41 Dated", [True])]
+
+
+def test_rules_and_prompt_ask_for_the_marker_not_the_old_wording():
+    from pathlib import Path
+    from tsr_generator.document.docx_generator import INDEX_ONLY_MARKER
+    from tsr_generator.extractors import unified_extractor
+    rules = Path("references/extraction-rules.md").read_text(encoding="utf-8")
+    prompt_src = Path(unified_extractor.__file__).read_text(encoding="utf-8")
+    for name, body in (("extraction-rules.md", rules), ("unified_extractor.py", prompt_src)):
+        assert INDEX_ONLY_MARKER in body, f"{name} does not name the index-only marker"
+        assert "upon physical verification we found this entry" not in body, \
+            f"{name} still asks for the pre-G9 wording"
+
+
+# ---------------------------------------------------------------------------
+# Section headings follow the lawyer's 18_p1.docx in EVERY profile: the four
+# headings are ONE Word list numbered 1.-4., style "List Paragraph", bold black
+# 12.5pt, justified, indent 720 / hanging 360. Before 18-11-2026 only Section 1
+# was numbered, Sections 2-4 rendered as blue, unnumbered 'Heading 1', and the
+# legacy profile typed "2.  " by hand. Made the default on the user's request.
+# ---------------------------------------------------------------------------
+
+_SECTION_TITLES = (
+    "Description, nature, and area of land with survey/plot numbers",
+    "Details/Description of document scrutinized",
+    "Chain of Title",
+    "Findings & opinion based our title investigation:-",
+)
+
+
+@pytest.mark.parametrize("profile", ["final_sample_v1", "legacy"])
+def test_section_headings_are_one_numbered_list_like_18_p1(tmp_path, profile):
+    import docx
+    from docx.oxml.ns import qn
+
+    out = tmp_path / "headings.docx"
+    result = render_tsr_from_extraction(_extraction(), str(out),
+                                        request_metadata={"tsr_profile": profile})
+    assert result["success"] is True, result
+
+    d = docx.Document(str(out))
+    headings = [p for p in d.paragraphs if p.text.strip() in _SECTION_TITLES]
+    assert [p.text.strip() for p in headings] == list(_SECTION_TITLES)
+    assert not [p.text for p in d.paragraphs if p.style.name.startswith("Heading")]
+
+    num_ids = set()
+    for p in headings:
+        assert p.style.name == "List Paragraph", p.text
+        num_pr = p._p.pPr.find(qn("w:numPr"))
+        assert num_pr is not None, f"{p.text!r} is not auto-numbered"
+        assert num_pr.find(qn("w:ilvl")).get(qn("w:val")) == "0"
+        num_ids.add(num_pr.find(qn("w:numId")).get(qn("w:val")))
+        assert all(r.bold for r in p.runs if r.text.strip()), p.text
+        assert p.paragraph_format.space_before == 0 and p.paragraph_format.space_after == 0
+    assert len(num_ids) == 1, "the four headings must share one list, numbering 1.-4."
+    (num_id,) = num_ids
+
+    numbering = d.part.numbering_part.element
+    num = next(n for n in numbering.findall(qn("w:num"))
+               if n.get(qn("w:numId")) == num_id)
+    abs_id = num.find(qn("w:abstractNumId")).get(qn("w:val"))
+    lvl = next(a for a in numbering.findall(qn("w:abstractNum"))
+               if a.get(qn("w:abstractNumId")) == abs_id).find(qn("w:lvl"))
+    assert lvl.find(qn("w:numFmt")).get(qn("w:val")) == "decimal"
+    assert lvl.find(qn("w:lvlText")).get(qn("w:val")) == "%1."
+    assert lvl.find(qn("w:start")).get(qn("w:val")) == "1"
+    ind = lvl.find(qn("w:pPr")).find(qn("w:ind"))
+    assert (ind.get(qn("w:left")), ind.get(qn("w:hanging"))) == ("720", "360")

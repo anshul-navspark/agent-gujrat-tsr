@@ -180,14 +180,38 @@ def _extract_lender_name(description: str) -> Optional[str]:
     return None
 
 
+# Public-sector bank amalgamations: a loan taken from the old bank is released by
+# the successor, so "Dena Bank" (loan) and "Bank of Baroda" (release) are one
+# lender. Without this, Khirsara Kothara 22/2 (03-11-2026) reported Dena Bank loan
+# 1539 as a live charge although Bank of Baroda, Kothara had released it (2104).
+_BANK_SUCCESSORS = {
+    "dena bank": "bank of baroda",                  # 01-04-2019
+    "vijaya bank": "bank of baroda",                # 01-04-2019
+    "oriental bank of commerce": "punjab national bank",  # 01-04-2020
+    "united bank of india": "punjab national bank",       # 01-04-2020
+    "syndicate bank": "canara bank",                # 01-04-2020
+    "andhra bank": "union bank of india",           # 01-04-2020
+    "corporation bank": "union bank of india",      # 01-04-2020
+    "allahabad bank": "indian bank",                # 01-04-2020
+    "state bank of saurashtra": "state bank of india",   # 13-08-2008
+}
+
+
+def _canonical_lender(name: str) -> str:
+    for old, successor in _BANK_SUCCESSORS.items():
+        if old in name:
+            return name.replace(old, successor)
+    return name
+
+
 def _lenders_match(lender1: str, lender2: str) -> bool:
     """Check if two lender names refer to the same institution."""
     if not lender1 or not lender2:
         return False
     
-    # Normalize for comparison
-    l1 = lender1.lower().strip()
-    l2 = lender2.lower().strip()
+    # Normalize for comparison; a merged bank's charge is released by its successor
+    l1 = _canonical_lender(lender1.lower().strip())
+    l2 = _canonical_lender(lender2.lower().strip())
     
     # Exact match
     if l1 == l2:
@@ -299,6 +323,40 @@ def generate_findings_table(pdf_text: str, entries: Optional[List[Dict]] = None,
     else:
         title_conclusion = "The title of the land is clear and marketable."
     
+    sro_val = (land_details or {}).get("sro_office")
+    if not sro_val:
+        taluka_str = str((land_details or {}).get("taluka_name", "")).strip()
+        if "abdasa" in taluka_str.lower():
+            sro_val = "Naliya"
+        else:
+            sro_val = taluka_str or "Not Available"
+
+    sn_1b = "1." if profile == "final_sample_v1" else ""
+    sn_1c = "1." if profile == "final_sample_v1" else ""
+    sn_2b = "2." if profile == "final_sample_v1" else ""
+    sn_2c = "2." if profile == "final_sample_v1" else ""
+
+    obs_1c = (
+        "No.  Online verification can be done only for E-Stamp Papers. The records of registrar can only be accessed online if the registration number of a deed is available."
+        if profile == "final_sample_v1"
+        else "No.\nOnline verification can be done only for E-Stamp Papers.\n\nThe records of registrar can only be accessed online if the registration number of a deed is available."
+    )
+    obs_2c = (
+        "No.  Search is to be made at jurisdictional Sub Registrar’s offices, as all entries and conveyance are recorded there relating to the property(s)."
+        if profile == "final_sample_v1"
+        else "No.\n\nSearch is to be made at jurisdictional Sub Registrar's offices, as all entries and conveyance are recorded there relating to the property(s)."
+    )
+    part_7 = (
+        "Current land use – Agriculture/ Residential/industrial/commercial"
+        if profile == "final_sample_v1"
+        else "Current land use -- Agriculture/ Residential/industrial/commercial"
+    )
+    part_10 = (
+        "Details of creation of charge or redemption for a minimum period of 13 year and subsisting charges, as per encumbrance certificate for the last 13 year."
+        if profile == "final_sample_v1"
+        else "Details of creation of charge or redemption for a minimum period of 30 year and subsisting charges, as per encumbrance certificate for the last 30 year."
+    )
+
     # Standard findings with dynamic content
     findings = [
         {
@@ -307,29 +365,33 @@ def generate_findings_table(pdf_text: str, entries: Optional[List[Dict]] = None,
             'observation': "YES"
         },
         {
-            'sn': '',
+            'sn': sn_1b,
             'particular': "b) If such online/computer records are available, whether any verification or cross checking are made and the comments/ findings in this regard.",
             'observation': "The records were verified and were found to be consistent with the online records."
         },
         {
-            'sn': '',
+            'sn': sn_1c,
             'particular': "c) Whether the genuineness of the stamp paper is possible to be got verified from any online portal and if so whether such verification was made?",
-            'observation': "No.\nOnline verification can be done only for E-Stamp Papers.\n\nThe records of registrar can only be accessed online if the registration number of a deed is available."
+            'observation': obs_1c
         },
         {
             'sn': '2.',
             'particular': "a) Immoveable Properties falls within the jurisdiction of which sub-registrar office?",
-            'observation': land_details.get('taluka_name', 'Not Available') if land_details else "Not Available"
+            'observation': sro_val
         },
         {
-            'sn': '',
-            'particular': "b) Whether it is possible to have registration of documents in respect of the property in question, at more than one office of sub-registrar/ district registrar/ registrar-general. If so, please name all such offices?",
+            'sn': sn_2b,
+            'particular': (
+                "b) Whether it is possible to have registration of documents in respect of the property in question, at more than one office of sub-registrar/ district registrar/ registrar- general. If so, please name all such offices?"
+                if profile == "final_sample_v1"
+                else "b) Whether it is possible to have registration of documents in respect of the property in question, at more than one office of sub-registrar/ district registrar/ registrar-general. If so, please name all such offices?"
+            ),
             'observation': "No"
         },
         {
-            'sn': '',
+            'sn': sn_2c,
             'particular': "c)Whether search has been made at all the offices named at (b) above?",
-            'observation': "No.\n\nSearch is to be made at jurisdictional Sub Registrar's offices, as all entries and conveyance are recorded there relating to the property(s)."
+            'observation': obs_2c
         },
         {
             'sn': '3.',
@@ -353,7 +415,7 @@ def generate_findings_table(pdf_text: str, entries: Optional[List[Dict]] = None,
         },
         {
             'sn': '7.',
-            'particular': "Current land use -- Agriculture/ Residential/industrial/commercial",
+            'particular': part_7,
             'observation': "Agricultural"
         },
         {
@@ -368,7 +430,7 @@ def generate_findings_table(pdf_text: str, entries: Optional[List[Dict]] = None,
         },
         {
             'sn': '10.',
-            'particular': "Details of creation of charge or redemption for a minimum period of 30 year and subsisting charges, as per encumbrance certificate for the last 30 year.",
+            'particular': part_10,
             'observation': charge_detail_text  # DYNAMIC
         },
         {
