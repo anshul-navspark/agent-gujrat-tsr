@@ -59,3 +59,8 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   "Kachchh (Gujrat)". Read this file BEFORE drafting (CLAUDE.md); Vayor 5 was drafted first and checked after.
 - **G15. Leave 18_p1's boilerplate alone; it is not an error.** "PFC" in findings 5 and 15 and the Table 2 rows (EC
   "Digital Certified copy", 8A, old scanned 7/12) are in the lawyer's own Tata Power file. Do not "fix" them per client.
+- **G16. AnyRoR's "તા.… ની સ્થિતિએ" ("as on") stamp is the record's last-update time, not the save date.** Each stamp in
+  the Savarkundla lot (18-11-2026) fell 1-2 days after that record's latest certification (Moldi 185/p10: certified
+  30/03/2026, stamped 01/04/2026), and 185/p10's iRCMS section listed a revision filed on 23/06/2026 under that April
+  stamp. Don't call a saved page stale from its stamp alone. The iRCMS section is live when the page is saved, so read it
+  for cases filed after the stamp.
