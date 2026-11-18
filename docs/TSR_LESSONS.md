@@ -64,3 +64,10 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   30/03/2026, stamped 01/04/2026), and 185/p10's iRCMS section listed a revision filed on 23/06/2026 under that April
   stamp. Don't call a saved page stale from its stamp alone. The iRCMS section is live when the page is saved, so read it
   for cases filed after the stamp.
+- **G17. Section headings are one auto-numbered list, as in 18_p1.** All four headings ("Description, nature ...",
+  "Details/Description ...", "Chain of Title", "Findings & opinion ...") are items 1.-4. of a single Word list: style
+  "List Paragraph", decimal "%1.", indent 720 / hanging 360, justified, line 276, bold, black, 12.5pt, no space before
+  or after. User, 18-11-2026: *"look at 18p1, it has correct section heading and section numbering please fix it"*.
+  Until then only Section 1 was numbered and Sections 2-4 rendered as blue, unnumbered 'Heading 1' (noted on 03-11 and
+  left open). Fixed in the renderer (`docx_generator.add_sample_section_heading`, final_sample_v1 only; legacy keeps
+  typed "2.  " numbers), guarded by `test_final_sample_section_headings_are_one_numbered_list_like_18_p1`.
