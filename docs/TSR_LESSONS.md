@@ -69,5 +69,6 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   "List Paragraph", decimal "%1.", indent 720 / hanging 360, justified, line 276, bold, black, 12.5pt, no space before
   or after. User, 18-11-2026: *"look at 18p1, it has correct section heading and section numbering please fix it"*.
   Until then only Section 1 was numbered and Sections 2-4 rendered as blue, unnumbered 'Heading 1' (noted on 03-11 and
-  left open). Fixed in the renderer (`docx_generator.add_sample_section_heading`, final_sample_v1 only; legacy keeps
-  typed "2.  " numbers), guarded by `test_final_sample_section_headings_are_one_numbered_list_like_18_p1`.
+  left open). Fixed in the renderer and made the default for every profile, legacy included (user: *"please make it
+  default"*): `docx_generator.add_section_heading` IS the 18_p1 heading (commit 6dc3da1), guarded by
+  `test_section_headings_are_one_numbered_list_like_18_p1` for both profiles.
