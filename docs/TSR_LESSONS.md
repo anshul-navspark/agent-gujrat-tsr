@@ -72,3 +72,14 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   left open). Fixed in the renderer and made the default for every profile, legacy included (user: *"please make it
   default"*): `docx_generator.add_section_heading` IS the 18_p1 heading (commit 6dc3da1), guarded by
   `test_section_headings_are_one_numbered_list_like_18_p1` for both profiles.
+
+## Delivery checks (learned 01-12-2026, Parampujya Solar / Bemetara C.G.)
+- **G18. Open every .docx in real Word on a Windows PC and look at it before calling it done.** User, 01-12-2026: *"please
+  don't fuck up formatting, copy in windows pc, open it take screenshot and confirm"*. A python-docx dump passed while
+  Word showed 5 defects: column widths breaking words mid-way ("Bhumisw-ami"), a table header stranded at a page foot,
+  table rows split across pages, a numbered list wrapping to the margin (a cloned `w:ind` overrides the list indent),
+  and a serial column reading "5." for row 6 (Word keeps one counter per abstractNum, so each independent list needs
+  its own abstractNum). Also: keep-with-next on 18_p1's *floating* findings table (`tblpPr`) hung Word's layout;
+  make that table inline (`tblInd -275`, same look) before adding pagination controls. Route that works without
+  touching the staff member's own Word: `output/parampujya_cg/win/` (interactive scheduled task, own Word instance,
+  PrintWindow capture, watchdog).
