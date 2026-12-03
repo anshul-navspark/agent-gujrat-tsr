@@ -116,3 +116,8 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   `lender` on every LOAN and RELEASE entry in the extraction JSON: findings 5 and 18 then come out right, but the
   chain-of-title Note row (built in `docx_generator` from entry objects that drop `lender`) still lists the released
   loan and needs a post-edit. Compare the Note row and findings 5/18 with the Boja column before every delivery.
+- **G22. No 'AI Drafts' subfolder on OneDrive; the file name says it is a draft.** User, 03-12-2026: *"do not make new
+  AI draft folder from now on, the file name have ai draft is sufficient"*. Save straight into the village/lot folder
+  as `AI Draft - TSR_<Village>_<survey> (DD.MM.YYYY).docx`, with the issues sheet (G3) beside it; never into a "Final
+  Sent" folder, never overwriting. The 30-11 (Fatana, Miyani) and 03-12 (Khirsara, Raval & Suryavadar) deliveries
+  predate this and sit in `AI Drafts <date>` subfolders.
