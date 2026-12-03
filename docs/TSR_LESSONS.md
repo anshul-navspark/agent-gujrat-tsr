@@ -86,3 +86,14 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   **Not for Gujarat TSRs (user, 03-12-2026: *"ignore word checking for gujrat"*).** G18 came from a hand-built
   Chhattisgarh document; TSRs rendered by `gujtsr render` skip the Word check and go out after the source cross-check
   and the REF-field check.
+
+## Client (learned 30-11 and 03-12-2026, Fatana and Khirsara / Kalyanpur)
+- **G19. The client is a fact to look up or ask, never a default or a guess from mail.** Twice the drafts went out for
+  Tata Power and had to be re-rendered for Aditya Birla: Fatana/Miyani (30-11, clients.json default) and Khirsara 587,
+  583, 582 in Kalyanpur, Devbhumi Dwarka (03-12). The second time, mail pointed to Tata (a Kalyanpur TSR request for
+  other villages went to Tata), and the user said: *"tata is incorrect , remove it, its aditya birla"*. Mail about a
+  taluka does not settle the client of a survey. Order: (1) the client the user names; (2) the OneDrive folder that
+  already holds the village; (3) if neither, ask before drafting. Aditya Birla Gujarat TSRs use the legacy layout
+  addressed to "Aditya Birla Renewable Energy Ltd." (`gujtsr render --client abrel_spv_2`; ref
+  `ABREL/GUJ/<DIST>/<TAL>/<VIL>/<survey>`), as in Fatana 41 and Hothiji Khadaba 478. Porbandar and Kalyanpur
+  (Devbhumi Dwarka) lots are Aditya Birla.
