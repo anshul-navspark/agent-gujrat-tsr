@@ -451,3 +451,57 @@ def test_section_headings_are_one_numbered_list_like_18_p1(tmp_path, profile):
     assert lvl.find(qn("w:start")).get(qn("w:val")) == "1"
     ind = lvl.find(qn("w:pPr")).find(qn("w:ind"))
     assert (ind.get(qn("w:left")), ind.get(qn("w:hanging"))) == ("720", "360")
+
+
+# ---------------------------------------------------------------------------
+# G23: the old survey number is never skipped (user, 03-12-2026)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("profile", ["final_sample_v1", "legacy"])
+def test_land_table_shows_the_old_survey_number(tmp_path, profile):
+    import docx
+
+    data = _extraction()
+    data["land_details"]["old_survey_number"] = "64/p1"
+    out = tmp_path / "old.docx"
+    result = render_tsr_from_extraction(data, str(out), request_metadata={"tsr_profile": profile})
+    assert result["success"] is True, result
+    cell = docx.Document(str(out)).tables[0].rows[1].cells[3].text
+    assert cell.split("\n") == ["150/p1", "(old Survey no. 64/p1)"], cell
+
+
+def test_land_table_without_an_old_survey_shows_the_survey_alone(tmp_path):
+    import docx
+
+    out = tmp_path / "plain.docx"
+    result = render_tsr_from_extraction(_extraction(), str(out),
+                                        request_metadata={"tsr_profile": "final_sample_v1"})
+    assert result["success"] is True, result
+    assert docx.Document(str(out)).tables[0].rows[1].cells[3].text == "150/p1"
+
+
+def test_rules_carry_the_lawyers_relinquishment_and_distribution_wording():
+    from tsr_generator.extractors import unified_extractor as ux
+
+    ex = ux.DESCRIPTION_EXAMPLES
+    assert "Reflects that [Relinquisher1] and [Relinquisher2] relinquished their respective share" in ex
+    assert 'DO NOT list the distributor\'s other legal heirs in a "whose legal heirs are' in ex
+    assert "Only PARTITION entries end with a closing sentence" in ux.FORMATTING_RULES
+
+
+def test_relinquishment_opening_reflects_that_is_not_prefixed(tmp_path):
+    data = _extraction()
+    data["entry_numbers"].append("2207")
+    data["mutation_entries"].append({
+        "entry_number": "2207", "date": "18/03/2020", "type": "RELINQUISHMENT",
+        "description": ("Reflects that Satiben Parbat relinquished their respective share in land "
+                        "bearing Survey No. 150/p1(155) in favour of Bhikha Parbat."),
+        "entry_status": "certified", "certification_status": "certified",
+        "certification_official": "C.O. Raval", "certification_date": "26/06/2020",
+    })
+    out = tmp_path / "rel.docx"
+    result = render_tsr_from_extraction(data, str(out), request_metadata={"tsr_profile": "final_sample_v1"})
+    assert result["success"] is True, result
+    text = "\n".join(get_docx_text(str(out)))
+    assert "Dated 18/03/2020 Reflects that Satiben Parbat relinquished" in text
+    assert "That Reflects" not in text

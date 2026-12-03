@@ -331,7 +331,9 @@ def _add_bare_entry_header(paragraph, entry_number, date=""):
 # Descriptions the drafting rules deliberately start without "That": the index-only
 # wording, an error-correction order ("Vide order ..."), and NOT RELATED. Prefixing
 # them produced "That However, ..." and "That Vide order ...".
-_NO_THAT_PREFIXES = ("That", "However, this entry", "Vide ", "This Entry is not related")
+# "Reflects that" opens a relinquishment in the lawyer's own wording (Khirsara 583 Entry 3617,
+# 03-12-2026; G24); prefixing "That" would print "That Reflects that".
+_NO_THAT_PREFIXES = ("That", "However, this entry", "Vide ", "This Entry is not related", "Reflects that")
 
 
 def _number_names_after_follows(description: str) -> str:

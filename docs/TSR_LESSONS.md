@@ -121,3 +121,30 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   as `AI Draft - TSR_<Village>_<survey> (DD.MM.YYYY).docx`, with the issues sheet (G3) beside it; never into a "Final
   Sent" folder, never overwriting. The 30-11 (Fatana, Miyani) and 03-12 (Khirsara, Raval & Suryavadar) deliveries
   predate this and sit in `AI Drafts <date>` subfolders.
+
+## Lawyer's corrections to the Kalyanpur drafts (03-12-2026)
+Source: the lawyer's own copies, `2023 GUJRAT aditya Birla/WIND POWER/TSR - Porbandar/KP/WTG 99 (Khirsara 582|583|587) -
+com.docx` and `2026 TATA Gujrat/Raval & Suryavadar (Kalyanpur)/TSR_Raval_1446 - com.docx`, `TSR_Suryavadar_694.docx`.
+User, 03-12-2026: *"in gujrat take note , do not skip old survey no. ,fix relinquishement and distribution entries"*.
+- **G23. Never skip the old survey number.** The land table shows it under the survey number, "(old Survey no. 713)",
+  in every layout. The 18_p1 (Tata) layout printed the survey alone, because 18/p1 has no old number, and the lawyer
+  added it by hand to Raval 1446 and Suryavadar 694. Fixed in `tsr_document._add_property_section_sample` (tests
+  `test_land_table_shows_the_old_survey_number`). Set `old_survey_number` from the page header or the promulgation
+  entry; before the promulgation every entry says "old Survey No." (rule 17). When the lawyer fills an index-only entry
+  from the old 7/12 they write its old survey numbers too ("old Survey No. 713, 715 & 767p").
+- **G24. Relinquishment and life-time distribution entries are one plain sentence, no supporting-documents tail.**
+  Relinquishment (Khirsara 583 Entry 3617, lawyer's text): *"Reflects that Lakhiben Bhima Odedara and Rupiben Bhima
+  Odedara relinquished their respective share in land bearing Survey No. 583(264), 584(264), 911(264) in favour of
+  Keshubhai Bhima Odedara."* No "out of the joint holders ... namely ..." list, no release-deed number/date/SRO (those
+  go in the issues sheet), no "The relinquishment was recorded on the basis of ...". Life-time distribution (582 Entry
+  3673): the lawyer deleted the "whose legal heirs are X (wife), Y (son) ..." clause and the closing "The life time
+  distribution was recorded on the basis of the application, affidavits, genealogy (Pedhinamu) ..." sentence. Heirs
+  added as co-holders (હયાતીમા હક દાખલ) take the same form: "made an application of life time distribution in his land
+  bearing Survey No. X to add his legal heirs which are as follows:-" + the list, as in 18_p1 Entry 1475. Only
+  PARTITION keeps its closing sentence. Rules updated in `unified_extractor.py` and `references/extraction-rules.md`;
+  the renderer no longer prefixes "That" to "Reflects that".
+- **Owners one per line.** The lawyer split "Bhikha Parbat Varotariya and Devshi Parbat Varotariya" into two lines:
+  give `owner` comma-separated, never joined with "and".
+- The lawyer's files were fixed only where they had not yet done it (582: 3612 and a stray comma in 3673; 583: 3659;
+  587: 3614, 3674; Suryavadar: 2207), saved beside theirs as `... (revised 03.12.2026).docx` per G6.
+

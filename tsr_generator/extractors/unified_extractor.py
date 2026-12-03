@@ -59,10 +59,10 @@ Entry Type Classification:
 # Formatting rules (~150 tokens)
 FORMATTING_RULES = """
 Formatting Rules:
-1. ALL descriptions MUST start with "That" (except NOT RELATED, PROMULGATION)
+1. ALL descriptions MUST start with "That" (except NOT RELATED, PROMULGATION, and RELINQUISHMENT, which starts "Reflects that")
 2. DO NOT use honorifics like "Shri", "Smt", "Mr.", "Mrs."
 3. DO NOT use "account holder", "mortgaged his total land", "of [village] village"
-4. For LOAN/RELEASE entries, DO NOT include "based on the agreement dated..." commentary. (For INHERITANCE/DEATH and PARTITION/LIFETIME DISTRIBUTION entries you MUST include a closing sentence listing the documents the mutation was based on — see the description examples.)
+4. For LOAN/RELEASE entries, DO NOT include "based on the agreement dated..." commentary. Only PARTITION entries end with a closing sentence listing the documents the mutation was based on. INHERITANCE/DEATH, LIFETIME DISTRIBUTION and RELINQUISHMENT entries do NOT (the lawyer deletes it — see the description examples).
 5. Keep descriptions direct and factual. Include all legally relevant details. Do not add commentary or explanatory sentences.
 6. Amounts: "Rs. X/-" or "Rs. X,XXX/-"
 7. ALWAYS use "Survey No." instead of "Khata No." or "Account No."
@@ -82,7 +82,7 @@ Formatting Rules:
    (AnyRoR does this), use the spelling that appears most often rather than
    whichever the Ownership Details row happens to use.
 14. Lists: "which are as follows:-" followed by names on separate lines
-15. OMIT vague filler like "This entry was made based on the above." Keep descriptions concise — but DO retain the concrete supporting-documents clause for INHERITANCE/DEATH and PARTITION/LIFETIME DISTRIBUTION entries (application/Arji, death certificate, genealogy/Pedhinamu, affidavits/Sogandnama) when the source states them.
+15. OMIT vague filler like "This entry was made based on the above." Keep descriptions concise — but DO retain the concrete supporting-documents clause for PARTITION entries (application/Arji, deed of partition, affidavits/Sogandnama) when the source states them. Never for INHERITANCE/DEATH, LIFETIME DISTRIBUTION or RELINQUISHMENT.
 16. LOAN entries: Do NOT include agreement date. Only describe the loan, borrower, lender, amount, and land details.
 17. OLD SURVEY NUMBERS: If there is a PROMULGATION entry (re-survey), use "old Survey No." for all entries BEFORE the promulgation entry. Use "Survey No." for entries AFTER promulgation. If there is NO promulgation entry, use "Survey No." (without "old").
 18. Always use 4-digit years (DD/MM/YYYY). Never use 2-digit years (DD/MM/YY).
@@ -160,11 +160,18 @@ Other patterns (include "measuring <area>" whenever the source states one — NO
 The distribution/Partition of the shares as mentioned above was recorded based on their application, deed of partition and affidavits before the Notary as per their respective rights and physical possession."
   The closing sentence MUST name the documents the SOURCE actually cites. When the source says નોટરી રૂબરૂના સોગંદનામા (affidavit sworn before the Notary), write "affidavits before the Notary" — do NOT soften it to "their consent", which is wrong and was corrected by the lawyer on 2026-07-28. Likewise render વહેચણી અંગેનો લેખ as "deed of partition".
   Each allocation row goes on its own line. If the source omits area or survey for a recipient, leave that segment off (e.g. "[Name] - Survey No. 33"). NEVER produce a partition description that has "as follows:-" / "as under:-" followed immediately by the "The distribution..." closing line — the allocation rows MUST be present whenever the source shows them.
-- LIFETIME_DISTRIBUTION / PERSONS_ADD / TO_TRANSFER: When multiple beneficiaries are listed, emit them as bare rows (one per line, no "1.", "2." prefixes):
-"That the said [Distributor] made an application of life time distribution in his land bearing Survey No. X measuring <area> Hectare to [add/transfer to] his legal heirs which are as follows:-
-[Beneficiary1]
-[Beneficiary2]"
-  Single-beneficiary lifetime distributions stay as one prose sentence (no list).
+- LIFETIME_DISTRIBUTION / PERSONS_ADD / TO_TRANSFER: When multiple beneficiaries are listed, emit them as bare rows (one per line, no "1.", "2." prefixes). Land divided among the heirs:
+"That the said [Distributor] made an application of life time distribution in his land bearing Survey No. X(Khata), Y(Khata) among his legal heirs as follows:-
+[Beneficiary1] - Survey No. [X] - [area]
+[Beneficiary2] - Survey No. [Y] - [area]"
+  Heirs added as co-holders of the same land:
+"That the said [Distributor] made an application of life time distribution in his land bearing Survey No. X(Khata) measuring <area> Hectare to add his legal heirs which are as follows:-
+[Beneficiary1] - [relationship]
+[Beneficiary2] - [relationship]"
+  Single-beneficiary lifetime distributions stay as one prose sentence (no list): "That the said [Distributor] made an application of life time distribution in his land bearing Survey No. X(Khata) measuring <area> Hectare to his son [Name]."
+  DO NOT list the distributor's other legal heirs in a "whose legal heirs are X (wife), Y (son) ..." clause, and DO NOT end with a closing sentence such as "The life time distribution was recorded on the basis of the application, affidavits, genealogy (Pedhinamu) and consent affidavit." The lawyer deleted both from Khirsara 582 Entry 3673 (03-12-2026).
+- RELINQUISHMENT (release of a share, હક્ક કમી): "Reflects that [Relinquisher1] and [Relinquisher2] relinquished their respective share in land bearing Survey No. X(Khata), Y(Khata) in favour of [Beneficiary]."
+  Name only the co-holders who relinquished and the holder(s) in whose favour. DO NOT list all the joint holders ("out of the joint holders ... namely ..."), DO NOT add the release-deed number, date or Sub-Registrar, and DO NOT end with "The relinquishment was recorded on the basis of ..." — the lawyer cut Khirsara 583 Entry 3617 down to exactly the one sentence above (03-12-2026). Put the deed details in the issues sheet instead.
 - RELEASE (no area): "That upon receiving an application from [Name] for removing the charge of [Bank], [Branch]. The said exemption of burden has been recorded. Entry No. X."
   NEVER state the release certificate date in ANY phrasing — not "on its certificate dated DD/MM/YYYY", not "on the basis of the certificate dated DD/MM/YYYY", not "vide certificate dated ...", and not the issuing body's certificate date (Liquidator, District Registrar, bank or society). Drop the whole clause. NEVER state the lender's release-certificate date (the "તા.DD/MM/YYYY નાં દાખલા" the release cites). House convention omits it entirely — only the entry's own date and its certification date appear in the report. Confirmed 2026-07-28.
 - ORDER (government allotment): "That Government survey was conducted and land bearing Survey No. X measuring <area> Hectare was allotted to [Name]."

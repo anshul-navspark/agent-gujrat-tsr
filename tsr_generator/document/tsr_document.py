@@ -469,8 +469,10 @@ def _add_property_section_sample(doc, land_details):
 
     Heading: a real Word auto-numbered list item ("1."), bold, black, justified - not
     the blue 'Heading 1' style. Table: fixed widths, header row NOT bold, nature of
-    land on two lines, survey number alone (no "(old Survey No. ...)" suffix), and
-    no vertical centring.
+    land on two lines, and no vertical centring. The survey number cell carries the
+    old survey number on a second line, "(old Survey no. 299/1)", whenever the land was
+    re-surveyed (user, 03-12-2026: "do not skip old survey no."; G23). 18_p1 itself
+    shows the survey alone only because 18/p1 has no old number.
     """
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
@@ -524,11 +526,15 @@ def _add_property_section_sample(doc, land_details):
             _run(p, text)
 
     survey = sanitize_text(land_details.get('survey_number'))
+    survey_lines = [survey]
+    old_survey = sanitize_text(land_details.get('old_survey_number'))
+    if old_survey and old_survey.lower() not in ("not available", "n/a", "none", "-"):
+        survey_lines.append(f"(old Survey no. {old_survey})")
     data = [
         ["1"],
         _sample_nature_lines(sanitize_text(land_details.get('nature_of_land'))),
         [_sample_area_text(sanitize_text(land_details.get('total_area')))],
-        [survey],
+        survey_lines,
         _sample_owner_lines(sanitize_text(land_details.get('owner'))),
     ]
     for i, lines in enumerate(data):
