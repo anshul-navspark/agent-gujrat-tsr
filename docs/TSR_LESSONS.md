@@ -83,3 +83,6 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   make that table inline (`tblInd -275`, same look) before adding pagination controls. Route that works without
   touching the staff member's own Word: `output/parampujya_cg/win/` (interactive scheduled task, own Word instance,
   PrintWindow capture, watchdog).
+  **Not for Gujarat TSRs (user, 03-12-2026: *"ignore word checking for gujrat"*).** G18 came from a hand-built
+  Chhattisgarh document; TSRs rendered by `gujtsr render` skip the Word check and go out after the source cross-check
+  and the REF-field check.
