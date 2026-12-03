@@ -126,9 +126,10 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
 Source: the lawyer's own copies, `2023 GUJRAT aditya Birla/WIND POWER/TSR - Porbandar/KP/WTG 99 (Khirsara 582|583|587) -
 com.docx` and `2026 TATA Gujrat/Raval & Suryavadar (Kalyanpur)/TSR_Raval_1446 - com.docx`, `TSR_Suryavadar_694.docx`.
 User, 03-12-2026: *"in gujrat take note , do not skip old survey no. ,fix relinquishement and distribution entries"*.
-- **G23. Never skip the old survey number.** The land table shows it under the survey number, "(old Survey no. 713)",
-  in every layout. The 18_p1 (Tata) layout printed the survey alone, because 18/p1 has no old number, and the lawyer
-  added it by hand to Raval 1446 and Suryavadar 694. Fixed in `tsr_document._add_property_section_sample` (tests
+- **G23. Never skip the old survey number.** The land table shows it in every layout: on the same line in the 18_p1
+  (Tata) layout, "1446 (old Survey no. 713)", exactly as the lawyer typed it into Raval 1446 and Suryavadar 694 (that
+  layout printed the survey alone, because 18/p1 has no old number); on a second line in the Aditya Birla legacy
+  layout, as the lawyer kept it in the Khirsara files. Fixed in `tsr_document._add_property_section_sample` (tests
   `test_land_table_shows_the_old_survey_number`). Set `old_survey_number` from the page header or the promulgation
   entry; before the promulgation every entry says "old Survey No." (rule 17). When the lawyer fills an index-only entry
   from the old 7/12 they write its old survey numbers too ("old Survey No. 713, 715 & 767p").

@@ -467,7 +467,11 @@ def test_land_table_shows_the_old_survey_number(tmp_path, profile):
     result = render_tsr_from_extraction(data, str(out), request_metadata={"tsr_profile": profile})
     assert result["success"] is True, result
     cell = docx.Document(str(out)).tables[0].rows[1].cells[3].text
-    assert cell.split("\n") == ["150/p1", "(old Survey no. 64/p1)"], cell
+    # 18_p1 layout: one line, as the lawyer typed it (Raval 1446). Legacy: two lines,
+    # as the lawyer kept it in the Aditya Birla Khirsara files.
+    expected = (["150/p1 (old Survey no. 64/p1)"] if profile == "final_sample_v1"
+                else ["150/p1", "(old Survey no. 64/p1)"])
+    assert cell.split("\n") == expected, cell
 
 
 def test_land_table_without_an_old_survey_shows_the_survey_alone(tmp_path):
