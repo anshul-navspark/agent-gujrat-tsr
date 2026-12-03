@@ -95,5 +95,24 @@ Rishabh, 04-11-2026: *"fix issues yourself, use 18_p1 as reference"* - so the de
   taluka does not settle the client of a survey. Order: (1) the client the user names; (2) the OneDrive folder that
   already holds the village; (3) if neither, ask before drafting. Aditya Birla Gujarat TSRs use the legacy layout
   addressed to "Aditya Birla Renewable Energy Ltd." (`gujtsr render --client abrel_spv_2`; ref
-  `ABREL/GUJ/<DIST>/<TAL>/<VIL>/<survey>`), as in Fatana 41 and Hothiji Khadaba 478. Porbandar and Kalyanpur
-  (Devbhumi Dwarka) lots are Aditya Birla.
+  `ABREL/GUJ/<DIST>/<TAL>/<VIL>/<survey>`), as in Fatana 41 and Hothiji Khadaba 478. The Porbandar lots and
+  Khirsara (Kalyanpur, Devbhumi Dwarka) are Aditya Birla, but a taluka is not a client: a request mail that names the
+  exact surveys and is addressed to the client's people does settle it when the user says to go by the mail: Raval 1446 and Suryavadar 694 (Kalyanpur, 03-12) were requested by Jashi
+  Developers of Tata Power's Rahul Patil, Manoj Joshi and Hareram Mehta, so they are Tata Power (user: *"read mails and
+  store the TSRs in appropriate location or new folder"*).
+
+## Source and charge checks (learned 03-12-2026, Raval 1446 / Suryavadar 694, Kalyanpur)
+- **G20. Check the print itself before drafting.** (a) The page header, not the file name, gives the survey: `695.pdf`
+  was survey 694, as `12559.html` was 1259 on 30-11. (b) AnyRoR's entry table scrolls sideways, and a portrait Chrome
+  print can clip it: Raval 1446 lost the end of every description line and the whole related-survey and
+  certifying-officer columns, and the PDF holds no hidden text. Check that each detailed entry shows its survey(khata)
+  margin and an officer with a date; if not, draft from what is visible, list the gaps in the issues sheet, and ask for
+  a landscape or zoomed-out reprint. (c) Re-read `references/extraction-rules.md` before writing an in-session
+  extraction, even when copying an earlier lot's script: the first Raval/Suryavadar pass broke four rules it states
+  (release-certificate dates, death-certificate numbers, an inheritance closing sentence, "crop loan").
+- **G21. Co-operative society charges need an explicit lender, and the Note row must match the Boja column.**
+  `findings._extract_lender_name` only recognises names containing "Bank", so a Seva Sahakari Mandali release never
+  clears its loan (Raval 4969 showed as live although 5999 released it; Suryavadar 1475 likewise). Set the structured
+  `lender` on every LOAN and RELEASE entry in the extraction JSON: findings 5 and 18 then come out right, but the
+  chain-of-title Note row (built in `docx_generator` from entry objects that drop `lender`) still lists the released
+  loan and needs a post-edit. Compare the Note row and findings 5/18 with the Boja column before every delivery.
