@@ -16,7 +16,36 @@
 <!-- Claude: append milestone bullets here during the session. The next session
      formalizes them into a dated entry below and clears this section. -->
 
-**2026-12-03 — "generate TSRs" for `~/Downloads/{587,583,582}.pdf` (Devbhumi Dwarka / Kalyanpur / Khirsara):**
+**2026-12-07 (afternoon) — "make TSR save in aditya birla gujrat one drive" for `~/Downloads/{619,620,621,624}.pdf`:**
+- Session start: moved the 12-07 morning Active Draft into a dated entry (backup in the session scratchpad).
+- Inputs: Chrome prints of AnyRoR (07-12-2026 14:40), all **Porbandar / Porbandar / Kindar Kheda (કીંદર ખેડા)**; headers match the names: 619 (old 67/1/p2), 620 (old 67/2), 621 (old 67/1/p1), 624 (old 68/p1). Prints complete (margins + officer + date on every detail row). `anyror_hierarchy.json` spells it "Keendr Kheda"; used "Kindar Kheda" (files: `KindarKheda`).
+- Client named by the user (Aditya Birla) -> `--client abrel_spv_2`, legacy layout, ref `ABREL/GUJ/POR/POR/KIN/<n>`, no Kind Attn (as Fatana 41). **No Kindar Kheda anywhere** in OneDrive (hemant `dir /s` over the whole drive, connector search) or Outlook, and it is not in `TSR - Porbandar/Location & S.No. details.xlsx` (D K Ent list). Made a new folder `2023 GUJRAT aditya Birla/WIND POWER/TSR - Porbandar/Kindar Kheda/` beside Tukda Miyani (developer folder Wind - D K / Om Sai / KP unknown).
+- G14 path, one at a time: `output/porbandar_kindarkheda/build_extractions.py` -> `gujtsr render --client abrel_spv_2` -> no post-edit needed (Note + findings 3/5/10/18 from `detect_active_encumbrances` match every Boja column: 619 and 624 none; 620/621 BoB (ex-Dena) Fatana 3748). Cross-check clean (only miss: 619's dash date `૨૦-૩-૨૦૦૬`); REF fields 2/2 on 620 and 621.
+- Notes: 619 has two certified releases (3836, 3840) of the same BOI charge; 621's Entry 3316 is filed under વેચાણ but is a **gift deed** (type `GIFT` renders fine) with two deed dates (27/03 body vs 27/02 cert remark); 624 has one co-holder under three names (Hardas -> Harbham by 2272 -> Arbham by 2760). The lifetime-distribution and partition rows render as a nested allocation table, which `dump.py` does not print (looked like a dropped list; it isn't).
+- **Delivered:** 4 TSRs via `sftp hemant` (back on the network) into the new folder; MD5 4/4, connector lists 4/4 at exact sizes. Issues sheet NOT uploaded (user's 12-07 morning "ignore issues for lawyer review"); it is in `~/Downloads/kindarkheda_TSRs/` with the 4 TSRs. G1 court search not run.
+- Bodki 139p1p1 (morning's blocked upload): `Bodki 4dec 2023/TSR in word/139p1p1.docx` (36,363 bytes, 07-12 15:47) was put there by someone else; not touched, nothing uploaded.
+- **User correction, G25: "first comes entry then table, keep this mind for next time".** `_add_nested_table_to_cell` inserted the nested table before the cell's last `w:p`, which at that point *is* the entry paragraph, so the table printed above the entry text (619 Entry 3329, 624 Entry 2843; the survey-correction table had the same bug). Now appended after the entry text, with `_close_cell_with_paragraph` as the Word backstop; two order tests in `tests/test_allocation_table.py`; suite 489 passed. Re-rendered 619/624 in the scratchpad only (order correct). The delivered OneDrive copies were not re-uploaded ("for next time").
+- **User: "commit and push the code".** Commits 4bd2fb6 (G25 fix + tests + lesson) and this journal, pushed straight to origin/main like the other TSR fixes (010d6e5, 2253a60). The agy/Gemini captcha + extraction work (`captcha_solver.py`, `unified_extractor.py`, `http_fetch.py`, `gujtsr dummy`, their tests, `scripts/*` and `downloaded_pdfs/`) is not ours and stays unstaged, as on 12-03.
+
+
+---
+
+## Sessions (newest first)
+
+### 2026-12-07 (morning) — Bodki 139/p1/p1 + Datha 527/p3 (Talaja, Bhavnagar); OneDrive blocked (hemant offline)
+
+- Session start: moved the 12-03 Active Draft into a dated entry (backup in the session scratchpad).
+- Inputs: Chrome prints of AnyRoR (07-12-2026 11:21/11:23). Headers match the names: **Bodki 139/p1/p1** (as on 12/07/2023) and **Datha 527/p3** (as on 02/01/2025).
+- **Client from OneDrive (G19 step 2), not asked:** both villages sit under `2023 GUJRAT aditya Birla/TSR of Bhavnagar -Solar/` (`TSR of Datha/`, `Bodki 4dec 2023/`; Bodki also has a WIND POWER folder holding only S.No. 228). So `--client abrel_spv_2`. The sent files there have "Kind Attn.: Mr. Rahul Patil" and refs `ABREL/GUJ/BHA/DAT/527p3` / `ABREL/GUJ/BN/BK/148p4`; `body_edit.py` adds the Attn line and sets those ref forms (the legacy renderer has neither).
+- **Datha 527p3 already had the lawyer's TSR** (`Final not sent TSR dated 09.07.2025/SR. No. 527p3 - Complete Final (EC Done).docx`, dated 09-05-2025), covering the same 12 entries; the record hasn't changed since. Used it for index-only 103/494/733/966 (old 7/12 bodies) and for the cert YEARS: the print clips the officer column to `તા.૦૧/૦૧/૨૦૨` (G20b). Mirrored the lawyer's Note (Kanubha vs Kanaksinh identity, "title not clear", late fee Rs. 1,000) and made findings 5/18 agree with it (the lawyer's file said "clear and marketable" there). Moved the stamp-duty note from 3603 (inheritance) to 3612 (relinquishment by affidavit). All of it is flagged in the issues sheet; the lawyer's file was not touched.
+- Bodki 139/p1/p1 = the 0-91-05 Hectare sold out of 139/p1 by sale 1199 (2023, deed 1747) to Mansurbhai Samatbhai; the remaining 42290 sq m is "139/1" in AB's `UTCL Land Bodki EC list.xlsx`. Flags: 909 certified 02/01/2016 before its entry date (08/11/2016); 1078 Deputy Collector appeal order (2021) is worded ambiguously; buyer's holding is given as 149p4 in the body and 148p4 in the remarks; 24/326 are bare (G9).
+- The legacy land table's "(09105 Sq. mts)" zero-padding is deliberate (lawyer's format, `tsr_document.py:266`), not a bug. `output/fatana/postedit.py` regex widened to find undated chain rows (Datha 966 has no date).
+- Checks: Bodki cross-check clean; Datha's only misses are the 7 clipped years plus 494/966 (lawyer-sourced). REF fields resolve (1/1). Delivered to `~/Downloads/talaja_TSRs/` (2 TSRs + issues sheet). Not on OneDrive yet; G1 court search not run. Work in `output/bhavnagar_talaja/`.
+- **User: "ignore 527p3, ignore issues for lawyer review, but bodki 139p1p1 in appropriate location in onedrive".** Target: `2023 GUJRAT aditya Birla/TSR of Bhavnagar -Solar/Bodki 4dec 2023/TSR in word/` (beside the other Bodki Word TSRs; not the "Final Sent TSR in Pdf" subfolder). **Blocked:** hemant (192.168.29.50) is off the network (ping 0/3, SSH timeout, twice); the M365 connector is still read-only (granted scopes: Files.Read.All, Sites.Read.All, no ReadWrite); an attempt to probe `sheetal` was denied by the auto-mode classifier (and sheetal's OneDrive lacks the AB tree anyway). Nothing written to OneDrive.
+- No commits that session.
+
+### 2026-12-03 — Khirsara 587/583/582 + Raval 1446 / Suryavadar 694 (Kalyanpur, Devbhumi Dwarka); Gujarat backlog from mail; lawyer's corrections
+
 - Session start: moved the 12-01 Active Draft into a dated entry (backup in the session scratchpad).
 - Inputs are Chrome prints of AnyRoR (02-12-2026 17:55 IST); headers match the names (`પ૮૭`/`પ૮૩`/`પ૮૨`, pa-for-5). This Khirsara is in **Kalyanpur, Devbhumi Dwarka**, not Khirsara Kothara (Kutch).
 - **Client = Tata Power** (no client named, no OneDrive folder for Kalyanpur yet): Tata's Kalyanpur wind-lease drafts (Oct 2026) and the 02-12 Jashi Developers TSR request for Raval/Suryavadar (Kalyanpur), addressed to Vijay + Tata's land team. So `--client tata_power` (18_p1 layout).
@@ -40,10 +69,7 @@
 - Delivered: OneDrive `2026 TATA Gujrat/Raval & Suryavadar (Kalyanpur)/AI Drafts 03.12.2026/` (2 TSRs + issues sheet) via `sftp hemant`; MD5 3/3, cloud sizes 3/3. Copies in `~/Downloads/raval_suryavadar_TSRs/`. Cross-check clean (1475's cert date '૨૮-૪-૦૮' = 28/04/2008); REF fields resolve. G1 court search not run.
 - **User: "do not make new AI draft folder from now on, the file name have ai draft is sufficient".** From now on files go straight into the village/lot folder as `AI Draft - TSR_<Village>_<survey> (DD.MM.YYYY).docx` + the issues sheet. G22 committed b75bc17; delivery memory updated. Existing `AI Drafts <date>` subfolders (Fatana, Miyani 30-11; Khirsara, Raval & Suryavadar 03-12) left as they are.
 - **User: "in gujrat take note , do not skip old survey no. ,fix relinquishement and distribution entries".** Source of the corrections: the lawyer's own copies, `KP/WTG 99 (Khirsara 582|583|587) - com.docx` (Aditya Birla tree, 14:49-15:06) and `2026 TATA Gujrat/Raval & Suryavadar (Kalyanpur)/TSR_Raval_1446 - com.docx`, `TSR_Suryavadar_694.docx` (16:06-16:09; the `AI Drafts 03.12.2026` subfolder and our issues sheet are gone from there, moved by someone). Lawyer: relinquishment 583/3617 -> one 'Reflects that ...' sentence; distribution 582/3673 lost the 'whose legal heirs are' clause and the closing sentence; old survey no. added to the Tata land table; index-only entries filled from old 7/12 with old survey nos; owners one per line. Commit 010d6e5: 18_p1 land table prints '(old Survey no. X)', rules G23/G24 in prompt + references, no 'That' before 'Reflects that', 6 tests (487 green). Lawyer files NOT overwritten (G6): copies fixed only where they had not done it (582: 3612 + stray comma in 3673; 583: 3659; 587: 3614, 3674; Suryavadar 2207) and uploaded beside them as `... (revised 03.12.2026).docx`, MD5 4/4. Unstaged agy/gemini_cli work in unified_extractor.py (not ours) left out of the commit via a cached patch.
-
----
-
-## Sessions (newest first)
+- Commits after the draft: 010d6e5 + 2253a60 (old survey no. in the 18_p1 land table on the same line; G23/G24 wording), a890ad9 (journal).
 
 ### 2026-12-01 — Parampujya Solar (Bemetara, C.G.) TSRs from two scanned 2017 reports; Word check on a Windows PC
 
