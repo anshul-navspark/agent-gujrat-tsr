@@ -149,3 +149,12 @@ User, 03-12-2026: *"in gujrat take note , do not skip old survey no. ,fix relinq
 - The lawyer's files were fixed only where they had not yet done it (582: 3612 and a stray comma in 3673; 583: 3659;
   587: 3614, 3674; Suryavadar: 2207), saved beside theirs as `... (revised 03.12.2026).docx` per G6.
 
+
+## User's correction to the Kindar Kheda drafts (07-12-2026)
+- **G25. First the entry, then the table.** User, 07-12-2026, on the Kindar Kheda (Porbandar) drafts: *"first comes
+  entry then table, keep this mind for next time"*. In a chain-of-title cell the order is: "Entry No. X Dated ..." with
+  the entry text ("... as follows:-"), then the allocation table (Sr.no. | Name | Survey Number | Area), then the
+  closing sentence if any, then the certification. The renderer had been putting the nested table above the entry
+  text (619 Entry 3329, 624 Entry 2843; the survey-correction table had the same bug). Fixed in
+  `docx_generator._add_nested_table_to_cell` (tests `test_entry_text_comes_before_the_*_table`). When checking a
+  draft, look at the cell order: `dump.py` does not print nested tables, so read `cell._tc` children.

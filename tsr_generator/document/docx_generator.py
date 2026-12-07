@@ -455,9 +455,13 @@ def _parse_allocation_table(description):
 def _add_nested_table_to_cell(cell, document, headers, rows_data):
     """Insert a small bordered table inside a table cell.
 
-    Creates the table in the document body, then moves its XML element
-    into the cell before the cell's final paragraph (Word requires tc
-    to end with a w:p element).
+    Creates the table in the document body, then appends its XML element
+    after everything already in the cell, so the entry text the caller has
+    written comes first and the table follows (user, 07-12-2026: "first comes
+    entry then table"; it used to go in before the cell's last paragraph, which
+    is the entry text itself, so the table printed above it). Word requires a
+    tc to end with a w:p: whatever the caller adds next (closing sentence,
+    certification) does that, and _close_cell_with_paragraph is the backstop.
     """
     from docx.oxml.ns import qn
 
@@ -484,11 +488,17 @@ def _add_nested_table_to_cell(cell, document, headers, rows_data):
             run.font.name = 'Times New Roman'
             run.font.size = Pt(11)
 
-    # Move tbl XML from document body into the cell (before last w:p)
+    # Move tbl XML from document body to the end of the cell (after the entry text)
     tbl_el = nested._tbl
     tbl_el.getparent().remove(tbl_el)
-    last_p = cell._tc.findall(qn('w:p'))[-1]
-    cell._tc.insert(list(cell._tc).index(last_p), tbl_el)
+    cell._tc.append(tbl_el)
+
+
+def _close_cell_with_paragraph(cell):
+    """Word rejects a tc whose last child is a table: end it with an empty w:p."""
+    from docx.oxml.ns import qn
+    if len(cell._tc) and cell._tc[-1].tag == qn('w:tbl'):
+        cell.add_paragraph()
 
 
 def add_chain_of_title_section(document, entries, entry_table, profile="legacy"):
@@ -786,6 +796,7 @@ def add_chain_of_title_section(document, entries, entry_table, profile="legacy")
                     cert_para.paragraph_format.alignment = WD_PARAGRAPH_ALIGNMENT.LEFT
                     cert_para.paragraph_format.line_spacing = 1.15
                     cert_para.paragraph_format.space_before = Pt(0)
+                _close_cell_with_paragraph(row_cells[1])
             else:
                 # Listed entry number with no extracted row at all: same G9 bare
                 # header ("Dated", no colon - the colon was a renderer artefact).

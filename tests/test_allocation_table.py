@@ -67,3 +67,56 @@ def test_non_allocation_description_is_untouched():
         "That Rukhadbhai Lakhabhai Bhadarka took a loan of Rs. 2,25,000/- on land "
         "bearing Survey No. 44(125) from Bank of India, Talaja Branch."
     ) is None
+
+
+# --- Order inside the chain-of-title cell -------------------------------------
+# User, 07-12-2026, on the Kindar Kheda drafts (619 Entry 3329, 624 Entry 2843):
+# "first comes entry then table". The cell must read: the entry text, then the
+# table, then the closing sentence, then the certification. The renderer used to
+# put the table above the entry text.
+
+def _cell_order(cell):
+    out = []
+    for child in cell._tc.iterchildren():
+        tag = child.tag.split("}")[1]
+        if tag == "tbl":
+            out.append("TABLE")
+        elif tag == "p":
+            out.append("".join(t.text or "" for t in child.iter()
+                               if t.tag.endswith("}t")))
+    return out
+
+
+def _render_one(description, entry_type="PARTITION"):
+    from docx import Document
+    from tsr_generator.document.docx_generator import add_chain_of_title_section
+    from tsr_generator.extractors.entry_schema import GenericEntry
+
+    doc = Document()
+    entry = GenericEntry(entry_number="2843", date="07/05/2016", type=entry_type,
+                         formatted_description=description, entry_status="certified",
+                         certification_official="C.O. Porbandar",
+                         certification_date="27/06/2016")
+    add_chain_of_title_section(doc, [entry], ["2843"])
+    cells = [c for t in doc.tables for r in t.rows for c in r.cells if c.tables]
+    assert len(cells) == 1, "expected exactly one cell holding a nested table"
+    return _cell_order(cells[0])
+
+
+def test_entry_text_comes_before_the_allocation_table():
+    order = _render_one(DESC)
+    assert order[0].startswith("Entry No. 2843 Dated 07/05/2016 That the said")
+    assert order[0].rstrip().endswith("as follows:-")
+    assert order[1] == "TABLE"
+    assert "affidavits before the Notary" in order[2]
+    assert order[3] == "The Entry is certified by C.O. Porbandar on 27/06/2016."
+    assert order[-1] != "TABLE"        # Word needs a paragraph to close the cell
+
+
+def test_entry_text_comes_before_the_survey_correction_table():
+    desc = ("That the survey numbers were corrected as follows: Survey No. / Error / "
+            "Correction 98/p10 ! 98/p25 / Survey No. 98/p10.")
+    order = _render_one(desc, entry_type="CORRECTION")
+    assert order[0].startswith("Entry No. 2843 Dated 07/05/2016 That the survey numbers")
+    assert order[1] == "TABLE"
+    assert order[-1].startswith("The Entry is certified")
